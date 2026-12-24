@@ -643,6 +643,14 @@ var acts=[
 /* 非國賓活動：限定其他同業，只在頁面最下面用文字條列。
    每則格式：{film:"片名",activity:"活動/贈品",limited:"限定哪家同業",time:"時間",url:"原文連結（可省略）"} */
 var nonAmb=[
+ {film:"五月天 5525 大電影：昨日重現",activity:"Dolby Cinema 跨年特別場（12/24 發布）",
+  limited:"新光影城桃園青埔，國賓沒有",
+  time:"活動日期 2027/1/1（五）凌晨 00:50 開演（跨年夜場次），桃園青埔新光影城 Dolby Cinema；12/28（一）12:00 開賣（現場臨櫃、APP、官網），臨櫃每人最多買4張；單人票價 $900，買1張套票送1份，含 Dolby Cinema 電影票1張＋新光獨家成員小卡學長款1組（6張）＋前導視覺 A3 海報1張＋當日無限享用爆米花＆飲料1份；特典於入場時開始統一發放；全場手燈同步中控（可自帶 2.0 螢光棒）；特別場不適用兌換其他活動及當週購票特典，不適用團券加價、銀行優惠、交換券或其他免費票種，愛心票限臨櫃購買",
+  url:"https://www.instagram.com/p/DhVYx56ycss/"},
+ {film:"五月天 5525 大電影：昨日重現",activity:"螢光棒應援場（12/24 發布）",
+  limited:"SBC 星橋國際影城，國賓沒有",
+  time:"活動日期 12/31（四）22:10 跨年特別場，SBC 星橋國際影城（中壢大江國際購物中心 5F）；購票通路星橋官網／現場售票處同步開放劃位；開放攜帶五月天官方互動螢光棒（場控中控連線）；票價、開賣時間與贈品內容原文文字未寫，以原文公告為準",
+  url:"https://www.instagram.com/p/DhVQFQRAyUo/"},
  {film:"五月天 5525 大電影：昨日重現",activity:"跨年倒數・中控手燈場（12/24 發布）",
   limited:"秀泰影城，國賓沒有",
   time:"活動日期 12/31（四）22:10；12/29（二）中午 12:00 開賣（官網、APP、活動影城櫃台＆自動購票機）；活動影城與票價：Dolby Vision + Atmos $650 大巨蛋，SCREENX $750 欣欣、樹林、文心、岡山，2D $550 站前、嘉義、夢時代；買1張本場電影票送1份，含前導視覺 A3 海報1張，特典於入場前 40 分鐘開始統一發放；全場手燈同步中控（自備五月天 2.0 版官方手燈，本場亦可加購）；本特別場不適用兌換其他活動贈品及當週購票特典，不適用團券加價、銀行優惠、交換券或其他免費票種，愛心票限臨櫃購買",
@@ -785,13 +793,29 @@ function linksHtml(x){
   }).join("")+'</div>';
 }
 
-/* 已下檔判定：end 過了 → 已下檔保留 7 天；超過 7 天 → 刪除不顯示。 */
+/* 已下檔判定：一律以 Asia/Taipei（台北時間）當天日期判定，不用瀏覽器本地日期。
+   台北日期 <= end → 進行中；台北日期 > end → 已下檔保留 7 天；超過 7 天 → 刪除不顯示。 */
+function taipeiToday(){
+  try{
+    var parts=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Taipei",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());
+    var y="",m="",d="";
+    parts.forEach(function(p){
+      if(p.type==="year")y=p.value;
+      else if(p.type==="month")m=p.value;
+      else if(p.type==="day")d=p.value;
+    });
+    if(y&&m&&d)return y+"-"+m+"-"+d;
+  }catch(e){}
+  var t=new Date(Date.now()+8*3600000);
+  function pad(n){return (n<10?"0":"")+n}
+  return t.getUTCFullYear()+"-"+pad(t.getUTCMonth()+1)+"-"+pad(t.getUTCDate());
+}
 function actStatus(x){
   if(!x.end)return "active";
-  var today=new Date();today.setHours(0,0,0,0);
-  var end=new Date(x.end+"T00:00:00");
-  if(today<=end)return "active";
-  var days=Math.round((today-end)/86400000);
+  var today=taipeiToday();
+  if(today<=x.end)return "active";
+  var tp=today.split("-"),ep=x.end.split("-");
+  var days=Math.round((Date.UTC(+tp[0],+tp[1]-1,+tp[2])-Date.UTC(+ep[0],+ep[1]-1,+ep[2]))/86400000);
   return days<=7?"archived":"expired";
 }
 acts=acts.filter(function(x){x.status=actStatus(x);return x.status!=="expired"});
