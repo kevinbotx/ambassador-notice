@@ -179,13 +179,11 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid rgba(
 .tagbar.only{background:var(--red);color:#fff}
 .tagbar.dist{background:var(--navy);color:#fff}
 .tagbar.both{background:var(--gold);color:var(--gold-ink)}
-.card-body{display:grid;grid-template-columns:5.9rem minmax(0,1fr)}
-.spine{
-  display:flex;justify-content:center;padding:1.3rem 0;color:#fff
-}
-.spine span{
-  writing-mode:vertical-rl;text-orientation:mixed;
-  font-size:1.55rem;font-weight:900;letter-spacing:.22em;line-height:1.55
+.card-body{display:grid;grid-template-columns:11.5rem minmax(0,1fr)}
+.poster{background:var(--fact);border-right:1px solid var(--line);min-width:0}
+.poster img{
+  display:block;width:100%;height:auto;aspect-ratio:2/3;object-fit:cover;
+  position:sticky;top:.9rem
 }
 .card-content{min-width:0;padding:1.1rem 1.25rem 1.25rem}
 .topline{display:flex;align-items:center;justify-content:space-between;gap:.7rem}
@@ -330,10 +328,9 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid rgba(
   .index-film{font-size:.94rem}
   .index-gift{display:none}
   .tagbar{font-size:.98rem;padding:.6rem .7rem}
-  .card-body{grid-template-columns:3.7rem minmax(0,1fr)}
-  .spine{padding:1rem 0}
-  .spine span{font-size:1.18rem;letter-spacing:.16em}
-  .card-content{padding:.95rem .95rem 1.05rem}
+  .card-body{grid-template-columns:6.1rem minmax(0,1fr)}
+  .poster img{top:.6rem}
+  .card-content{padding:.95rem .85rem 1.05rem}
   .gift{font-size:1.36rem}
   .loc-value{font-size:.98rem}
   .facts li{grid-template-columns:6.9rem minmax(0,1fr);gap:.6rem;padding:.6rem 0}
@@ -365,6 +362,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid rgba(
   .main-grid{display:block;margin:0}
   .list{display:block}
   .card{box-shadow:none;margin:0 0 .8rem;break-inside:avoid;page-break-inside:avoid}
+  .poster img{position:static}
   .foot{margin-top:.6rem;padding-top:.55rem;font-size:.72rem}
 }
 </style>
@@ -423,7 +421,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid rgba(
   <div class="export-modal" id="export-modal" hidden>
     <div class="export-dialog" role="dialog" aria-modal="true" aria-labelledby="export-title">
       <h2 id="export-title">匯出 HTML：先選據點</h2>
-      <p class="export-sub">點一家據點就匯出該據點的檔案，只含這家進行中的活動，頁首大字標據點與匯出日期，檔內有分類篩選、快速索引與 A−／A＋。單一 HTML 檔可放共享資料夾，售票電腦離線也能開。</p>
+      <p class="export-sub">點一家據點就匯出該據點的檔案，只含這家進行中的活動，頁首大字標據點與匯出日期，檔內有海報、分類篩選、快速索引與 A−／A＋。海報一併嵌入單一 HTML 檔，可放共享資料夾，售票電腦離線也能開。</p>
       <div class="export-grid" id="export-grid" role="group" aria-label="選擇要匯出的據點"></div>
       <button class="export-cancel" id="export-cancel" type="button">取消</button>
     </div>
@@ -1179,19 +1177,19 @@ function haystack(x){
   return norm(parts.join(" "));
 }
 
-/* 左邊直式色塊：不用海報圖，依片名固定配色、直排片名。 */
+/* 左邊海報圖（x.img）；快速索引色條依片名固定配色。 */
 var SPINES=["#7a1f2b","#16283f","#0f4c4c","#4a234a","#8a3b12","#2b2d6e","#4c5a1f","#5b3a1e","#334155","#14532d","#6d28d9","#9a3412"];
 function spineColor(x){
   var h=0;
   for(var i=0;i<x.film.length;i++)h=(h*31+x.film.charCodeAt(i))>>>0;
   return SPINES[h%SPINES.length];
 }
-function cardHtml(x,id,extraAttrs){
+function cardHtml(x,id,extraAttrs,imgSrc){
   return '<article class="card" id="'+id+'" data-status="'+x.status+'" data-cinemas="'+x.cinemas.join(" ")
     +'" data-cats="'+x.cats.join(" ")+'"'+(extraAttrs||"")+'>'
     +'<div class="tagbar '+x.kind+'">'+esc(x.tag)+'</div>'
     +'<div class="card-body">'
-      +'<div class="spine" style="background:'+spineColor(x)+'" aria-hidden="true"><span>'+esc(x.film)+'</span></div>'
+      +'<div class="poster"><img src="'+esc(imgSrc||x.img)+'" alt="'+esc(x.alt||("《"+x.film+"》海報"))+'" loading="lazy" decoding="async" onerror="this.style.display=\'none\'"></div>'
       +'<div class="card-content">'
         +'<div class="topline"><div class="film">《'+esc(x.film)+'》<span class="pub">'+pubLabel(x)+'</span></div>'
         +(x.status==="archived"?'<span class="ended">已下檔</span>':(x.now?'<span class="now">進行中</span>':''))+'</div>'
@@ -1431,9 +1429,9 @@ window.addEventListener("beforeprint",function(){
   updatePrintHead();
 });
 
-/* 匯出單據點 HTML：同一套版面，只含該據點進行中的活動，
+/* 匯出單據點 HTML：同一套版面（含左邊海報），只含該據點進行中的活動，
    頁首大字標據點與匯出日期，檔內有分類篩選、快速索引、A−／A＋，
-   不放顏色圖例、不用海報圖，單一檔案離線可開、滑鼠點按切換不用打字。 */
+   不放顏色圖例；海報縮圖後嵌入檔案，單一檔案離線可開、滑鼠點按切換不用打字。 */
 var exportBtn=document.getElementById("export-btn");
 var exportBtnText=document.getElementById("export-btn-text");
 var exportMsg=document.getElementById("export-msg");
@@ -1531,7 +1529,36 @@ var EXPORT_JS=[
 "})();"
 ].join("\n");
 
-function buildExportHtml(cinemaId,list){
+/* 海報嵌入匯出檔：抓原圖縮到寬 440px 轉 JPEG data URI，離線開檔也看得到海報。 */
+var posterCache={};
+function posterDataUrl(src){
+  if(posterCache[src])return Promise.resolve(posterCache[src]);
+  return fetch(src).then(function(r){
+    if(!r.ok)throw new Error(src);
+    return r.blob();
+  }).then(function(blob){
+    return new Promise(function(resolve,reject){
+      var url=URL.createObjectURL(blob);
+      var im=new Image();
+      im.onload=function(){
+        try{
+          var scale=Math.min(1,440/im.naturalWidth);
+          var c=document.createElement("canvas");
+          c.width=Math.max(1,Math.round(im.naturalWidth*scale));
+          c.height=Math.max(1,Math.round(im.naturalHeight*scale));
+          c.getContext("2d").drawImage(im,0,0,c.width,c.height);
+          URL.revokeObjectURL(url);
+          var out=c.toDataURL("image/jpeg",0.82);
+          posterCache[src]=out;
+          resolve(out);
+        }catch(e){URL.revokeObjectURL(url);reject(e)}
+      };
+      im.onerror=function(){URL.revokeObjectURL(url);reject(new Error(src))};
+      im.src=url;
+    });
+  });
+}
+function buildExportHtml(cinemaId,list,posterMap){
   var d=new Date();
   var weekdays=["日","一","二","三","四","五","六"];
   var dateStr=d.getFullYear()+"/"+pad2(d.getMonth()+1)+"/"+pad2(d.getDate())
@@ -1546,7 +1573,9 @@ function buildExportHtml(cinemaId,list){
       +'<small>'+countCat(c.id)+' 則</small></button>';
   }).join("");
   var indexHtml=list.map(function(x,i){return indexItemHtml(x,"card-"+i)}).join("");
-  var cardsHtml=list.map(function(x,i){return cardHtml(x,"card-"+i)}).join("\n");
+  var cardsHtml=list.map(function(x,i){
+    return cardHtml(x,"card-"+i,"",posterMap&&posterMap[x.img]);
+  }).join("\n");
   /* 直接沿用本頁樣式，匯出檔與正式站同一套版面；字型走系統字，離線可開。 */
   var css=document.querySelector("style").textContent;
   return '<!doctype html>\n<html lang="zh-Hant">\n<head>\n<meta charset="utf-8">\n'
@@ -1582,15 +1611,30 @@ function buildExportHtml(cinemaId,list){
     +'<div><section id="list" class="list" aria-label="活動清單">\n'+cardsHtml+'\n</section>'
     +'<div class="empty" id="empty" hidden><b>這個分類目前沒有活動</b><p>點上面其他分類看。</p></div></div>'
     +'</div>\n'
-    +'<p class="foot">'+esc(full)+' 活動贈品，匯出日期 '+dateStr+'。場次與贈品數量以現場公告為準；原文連結需連網才能開啟。</p>\n'
+    +'<p class="foot">'+esc(full)+' 活動贈品，匯出日期 '+dateStr+'。海報已嵌入本檔，離線可看；場次與贈品數量以現場公告為準；原文連結需連網才能開啟。</p>\n'
     +'</main>\n<script>\n'+EXPORT_JS+'\n<\/script>\n</body>\n</html>\n';
 }
 
 function exportCinemaHtml(cinemaId){
   var list=activeActsForCinema(cinemaId);
   if(!list.length){showExportMsg("這家據點目前沒有進行中的活動。");return}
-  try{
-    var html=buildExportHtml(cinemaId,list);
+  var btns=Array.prototype.slice.call(exportGrid.querySelectorAll(".export-cinema"));
+  btns.forEach(function(b){b.disabled=true});
+  var clicked=exportGrid.querySelector('[data-export-cinema="'+cinemaId+'"] small');
+  var clickedText=clicked?clicked.textContent:"";
+  if(clicked)clicked.textContent="匯出中…嵌入海報";
+  var srcs=[];
+  list.forEach(function(x){if(srcs.indexOf(x.img)===-1)srcs.push(x.img)});
+  Promise.all(srcs.map(function(src){
+    return posterDataUrl(src).then(
+      function(url){return [src,url]},
+      function(){return [src,null]});
+  })).then(function(pairs){
+    var posterMap={},failed=0;
+    pairs.forEach(function(p){
+      if(p[1])posterMap[p[0]]=p[1];else failed++;
+    });
+    var html=buildExportHtml(cinemaId,list,posterMap);
     var d=new Date();
     var a=document.createElement("a");
     a.href=URL.createObjectURL(new Blob([html],{type:"text/html;charset=utf-8"}));
@@ -1601,10 +1645,14 @@ function exportCinemaHtml(cinemaId){
     a.remove();
     setTimeout(function(){URL.revokeObjectURL(a.href)},4000);
     exportModal.hidden=true;
-    showExportMsg("已匯出「"+cinemaFull(cinemaId)+"」HTML（進行中 "+list.length+" 則），可放共享資料夾離線開啟。");
-  }catch(e){
+    showExportMsg("已匯出「"+cinemaFull(cinemaId)+"」HTML（進行中 "+list.length+" 則，海報已嵌入"
+      +(failed?"，"+failed+" 張海報嵌入失敗":"")+"），可放共享資料夾離線開啟。");
+  }).catch(function(){
     showExportMsg("匯出失敗，請再試一次。");
-  }
+  }).then(function(){
+    btns.forEach(function(b){b.disabled=false});
+    if(clicked)clicked.textContent=clickedText;
+  });
 }
 applyFilters();
 </script>
