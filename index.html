@@ -3,362 +3,450 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="color-scheme" content="light dark">
+<meta name="color-scheme" content="light">
 <link rel="icon" href="data:,">
-<title>片商活動・贈品・海報統整 — 未來一個月活動</title>
+<title>片商活動・贈品・海報統整 — 國賓影城現場活動彙整</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#f4f1ea;--panel:#fffdf8;--ink:#1b1a17;--muted:#6f6a5e;--line:#ddd3c0;
-  --accent:#c8102e;--gold:#f7c948;--gold-ink:#2a1d00;--gold-line:#8a6400;
-  --red:#c8102e;--navy:#14213d;--navy-ink:#fff;--fact:#f7f2e7;
-  --ok-bg:#e7f3ea;--ok-ink:#146c2e;--no-bg:#fdecea;--no-ink:#b30d28;
+  --bg:#f4eddc;--panel:#fffdf6;--ink:#211d16;--muted:#756c5c;--line:#ddd0b8;
+  --red:#c8102e;--red-dark:#a30d26;--navy:#16283f;--gold:#f2b705;--gold-ink:#2a1d00;
+  --fact:#f6efdd;--ok-bg:#e7f3ea;--ok-ink:#146c2e;--no-bg:#fdecea;--no-ink:#b30d28;
   --when-bg:#fff3d1;--when-ink:#8a5a00;
-  --shadow:0 8px 24px rgba(27,26,23,.08)
-}
-@media (prefers-color-scheme:dark){
-  :root{
-    --bg:#101014;--panel:#1a1a20;--ink:#f2eee4;--muted:#aaa393;--line:#33333e;
-    --accent:#ff4d5e;--gold:#e3a82b;--red:#d92b3f;--navy:#8fb0ff;--navy-ink:#101014;
-    --fact:#22222a;--ok-bg:#18301f;--ok-ink:#86d99e;--no-bg:#3b1d22;--no-ink:#ff9aa4;
-    --when-bg:#38300f;--when-ink:#ffd166;
-    --shadow:0 8px 24px rgba(0,0,0,.35)
-  }
+  --shadow:0 10px 28px rgba(64,50,20,.10)
 }
 *{box-sizing:border-box}
+html{font-size:16px}
 body{
   margin:0;background:var(--bg);color:var(--ink);
-  font-family:"Noto Sans TC",system-ui,sans-serif;
+  font-family:"Noto Sans TC","Microsoft JhengHei","PingFang TC",system-ui,sans-serif;
   padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))
 }
 a{color:inherit}
-.wrap{max-width:960px;margin:0 auto;padding:16px 16px 52px}
+button{font:inherit}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid rgba(200,16,46,.45);outline-offset:2px}
+.wrap{max-width:1280px;margin:0 auto;padding:1.4rem 1.25rem 3.5rem}
 
-.searchbar{
-  position:sticky;top:8px;z-index:20;margin:0 0 14px;
-  background:var(--panel);border:1.5px solid var(--line);border-radius:16px;
-  padding:10px 12px;box-shadow:var(--shadow)
+/* 頁首：大標＋A−／A＋＋紅色匯出 HTML */
+.site-head{display:flex;align-items:flex-end;justify-content:space-between;gap:1.25rem;flex-wrap:wrap}
+.head-kicker{margin:0;color:var(--red);font-size:.95rem;font-weight:900;letter-spacing:.14em}
+.site-head h1{margin:.15rem 0 0;font-size:2.7rem;font-weight:900;line-height:1.18;letter-spacing:-.01em}
+.head-meta{margin:.45rem 0 0;color:var(--muted);font-size:1rem;font-weight:700}
+.head-controls{display:flex;align-items:center;gap:.7rem;flex-wrap:wrap}
+.fontctl{
+  display:flex;align-items:center;gap:.15rem;background:var(--panel);
+  border:1.5px solid var(--line);border-radius:999px;padding:.3rem;box-shadow:var(--shadow)
 }
-.search-row{display:flex;align-items:center;gap:10px}
-.search-icon{flex:none;display:grid;place-items:center;color:var(--muted)}
-.search-icon svg{width:22px;height:22px;display:block}
-#search{
+.fontctl button{
+  cursor:pointer;font-size:1.1rem;font-weight:900;color:var(--ink);background:transparent;
+  border:0;border-radius:999px;min-width:3rem;min-height:2.9rem;padding:.35rem .6rem
+}
+.fontctl button:hover:not(:disabled){background:var(--fact);color:var(--red)}
+.fontctl button:disabled{opacity:.32;cursor:default}
+#font-size{min-width:3.4rem;text-align:center;font-weight:900;color:var(--muted);font-size:.95rem}
+.export-btn{
+  display:inline-flex;align-items:center;gap:.5rem;cursor:pointer;
+  font-size:1.1rem;font-weight:900;color:#fff;background:var(--red);
+  border:0;border-radius:999px;padding:.85rem 1.5rem;min-height:3.5rem;box-shadow:var(--shadow)
+}
+.export-btn:hover{background:var(--red-dark)}
+.export-btn:disabled{opacity:.6;cursor:wait}
+.export-btn svg{width:1.25rem;height:1.25rem;display:block}
+.export-msg{display:none;margin:.7rem .2rem 0;font-size:.95rem;font-weight:900;color:var(--red);text-align:right}
+.export-msg.show{display:block}
+
+/* 深藍現場用法橫條 */
+.usage-bar{
+  margin-top:1.15rem;background:var(--navy);color:#fff;border-radius:1rem;
+  padding:.95rem 1.3rem;display:flex;align-items:center;gap:.6rem 1.6rem;flex-wrap:wrap;
+  font-size:1.02rem;font-weight:700;line-height:1.5;box-shadow:var(--shadow)
+}
+.usage-bar b{color:var(--gold);font-size:1.08rem;font-weight:900;letter-spacing:.06em}
+.usage-bar .step{display:inline-flex;align-items:center;gap:.5rem}
+.usage-bar .num{
+  display:inline-grid;place-items:center;width:1.55rem;height:1.55rem;flex:none;
+  background:var(--gold);color:var(--gold-ink);border-radius:50%;font-weight:900;font-size:.92rem
+}
+
+/* 依影城看大卡 */
+.filter-card{
+  margin-top:1.15rem;background:var(--panel);border:1.5px solid var(--line);
+  border-radius:1.15rem;padding:1.2rem 1.3rem 1.1rem;box-shadow:var(--shadow)
+}
+.filter-head{display:flex;align-items:baseline;gap:.8rem;flex-wrap:wrap;margin-bottom:.95rem}
+.filter-head h2{margin:0;font-size:1.45rem;font-weight:900}
+.filter-head span{color:var(--muted);font-size:.95rem;font-weight:700}
+.cinema-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.65rem}
+.cinema-btn{
+  cursor:pointer;color:var(--ink);background:var(--fact);border:1.5px solid var(--line);
+  border-radius:.85rem;padding:.75rem .4rem .65rem;min-height:4.4rem;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.1rem
+}
+.cinema-btn b{font-size:1.35rem;font-weight:900;line-height:1.2}
+.cinema-btn small{font-size:.85rem;font-weight:900;color:var(--muted)}
+.cinema-btn:hover{border-color:var(--red)}
+.cinema-btn[aria-pressed="true"]{background:var(--red);border-color:var(--red);color:#fff}
+.cinema-btn[aria-pressed="true"] small{color:rgba(255,255,255,.88)}
+.filter-row{
+  display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;
+  margin-top:1.05rem;padding-top:1.05rem;border-top:1px solid var(--line)
+}
+.cat-pills{display:flex;gap:.55rem;flex-wrap:wrap}
+.cat-btn{
+  cursor:pointer;font-size:1.02rem;font-weight:900;color:var(--ink);
+  background:var(--panel);border:1.5px solid var(--line);border-radius:999px;
+  padding:.6rem 1.15rem;min-height:2.9rem
+}
+.cat-btn small{font-size:.85rem;font-weight:900;color:var(--muted);margin-left:.35rem}
+.cat-btn:hover{border-color:var(--navy)}
+.cat-btn[aria-pressed="true"]{background:var(--navy);border-color:var(--navy);color:#fff}
+.cat-btn[aria-pressed="true"] small{color:rgba(255,255,255,.8)}
+.searchbox{
+  margin-left:auto;display:flex;align-items:center;gap:.45rem;
+  background:#fff;border:1.5px solid var(--line);border-radius:999px;
+  padding:.25rem .55rem .25rem .95rem;min-height:2.9rem;width:19rem;max-width:100%
+}
+.searchbox svg{width:1.15rem;height:1.15rem;flex:none;color:var(--muted);display:block}
+.searchbox input{
   flex:1;min-width:0;border:0;outline:0;background:transparent;color:var(--ink);
-  font:inherit;font-size:17px;font-weight:700;padding:6px 0;min-height:44px
+  font:inherit;font-size:.98rem;font-weight:700;padding:.35rem 0
 }
-#search::placeholder{color:var(--muted);font-weight:500}
-#search::-webkit-search-cancel-button{display:none}
+.searchbox input::placeholder{color:var(--muted);font-weight:500}
+.searchbox input::-webkit-search-cancel-button{display:none}
 .search-clear{
-  flex:none;display:none;align-items:center;gap:4px;cursor:pointer;
-  font:inherit;font-size:14px;font-weight:900;color:var(--accent);
-  background:var(--fact);border:1.5px solid var(--line);border-radius:999px;
-  padding:7px 13px;min-height:38px
+  display:none;cursor:pointer;font-size:.88rem;font-weight:900;color:var(--red);
+  background:var(--fact);border:1px solid var(--line);border-radius:999px;
+  padding:.35rem .8rem;min-height:2.2rem;white-space:nowrap
 }
-.search-clear:hover{border-color:var(--accent)}
-.searchbar.has-value .search-clear{display:inline-flex}
-.search-meta{margin:2px 2px 0 32px;color:var(--muted);font-size:13px;font-weight:700}
-.search-meta b{color:var(--accent)}
-.empty{
-  display:none;text-align:center;background:var(--panel);border:1.5px dashed var(--line);
-  border-radius:16px;padding:36px 20px;color:var(--muted)
+.searchbox.has-value .search-clear{display:inline-flex}
+.filter-foot{
+  display:flex;align-items:center;gap:.8rem;flex-wrap:wrap;margin-top:.95rem
 }
-.empty.show{display:block}
-.empty b{display:block;color:var(--ink);font-size:19px;margin-bottom:6px}
-.empty p{margin:0 0 16px;font-size:15px;line-height:1.6}
-.empty button{
-  cursor:pointer;font:inherit;font-size:15px;font-weight:900;color:#fff;
-  background:var(--red);border:0;border-radius:11px;padding:11px 20px;min-height:44px
+.available{margin:0;font-size:1.02rem;font-weight:900}
+.available b{color:var(--red);font-size:1.5rem;line-height:1}
+.search-meta{margin:0;color:var(--muted);font-size:.92rem;font-weight:700}
+.view-toggle{margin-left:auto;display:flex;background:var(--fact);border:1.5px solid var(--line);border-radius:999px;padding:.25rem}
+.view-btn{
+  cursor:pointer;font-size:.95rem;font-weight:900;color:var(--muted);background:transparent;
+  border:0;border-radius:999px;padding:.45rem 1.05rem;min-height:2.5rem
 }
+.view-btn small{font-weight:900;margin-left:.3rem}
+.view-btn[aria-pressed="true"]{background:var(--ink);color:#fff}
 
-.list{display:grid;gap:16px}
-.card{
-  background:var(--panel);border:1px solid var(--line);border-radius:18px;
-  overflow:hidden;box-shadow:var(--shadow)
+/* 主區：左快速索引、右活動卡 */
+.main-grid{
+  display:grid;grid-template-columns:17.5rem minmax(0,1fr);gap:1.15rem;
+  align-items:start;margin-top:1.15rem
 }
+.index-panel{
+  position:sticky;top:.9rem;background:var(--panel);border:1.5px solid var(--line);
+  border-radius:1.05rem;padding:1rem .8rem .8rem;box-shadow:var(--shadow);
+  max-height:calc(100dvh - 1.8rem);overflow:auto
+}
+.index-head{display:flex;align-items:baseline;gap:.55rem;padding:0 .45rem .7rem;border-bottom:1px solid var(--line)}
+.index-head h2{margin:0;font-size:1.2rem;font-weight:900}
+.index-head span{color:var(--muted);font-size:.85rem;font-weight:700}
+.index-list{display:grid;gap:.15rem;margin-top:.45rem}
+.index-item{
+  cursor:pointer;display:flex;gap:.65rem;align-items:stretch;text-align:left;width:100%;
+  background:transparent;border:0;border-radius:.7rem;padding:.6rem .5rem;color:var(--ink)
+}
+.index-item:hover{background:var(--fact)}
+.index-item.current{background:var(--fact);box-shadow:inset 0 0 0 1.5px var(--line)}
+.index-bar{flex:none;width:.38rem;border-radius:999px}
+.index-text{min-width:0}
+.index-film{display:block;font-size:1rem;font-weight:900;line-height:1.35}
+.index-gift{
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+  color:var(--muted);font-size:.85rem;font-weight:700;line-height:1.45;margin-top:.1rem
+}
+.index-pub{display:block;color:var(--red);font-size:.8rem;font-weight:900;margin-top:.15rem}
+.index-empty{margin:.6rem .45rem;color:var(--muted);font-size:.92rem;font-weight:700;line-height:1.6}
+
+.list{display:grid;gap:1.05rem;min-width:0}
+.card{
+  background:var(--panel);border:1.5px solid var(--line);border-radius:1.05rem;
+  overflow:hidden;box-shadow:var(--shadow);scroll-margin-top:1rem
+}
+.card.flash{box-shadow:0 0 0 3px var(--red),var(--shadow)}
+.card[data-status="archived"]{opacity:.85}
 .tagbar{
   display:flex;align-items:center;justify-content:center;text-align:center;
-  font-weight:900;font-size:18px;line-height:1.3;padding:11px 16px;letter-spacing:.02em
+  font-weight:900;font-size:1.08rem;line-height:1.35;padding:.68rem 1rem;letter-spacing:.02em
 }
-.tagbar.both{background:var(--gold);color:var(--gold-ink);border-bottom:2px solid var(--gold-line)}
 .tagbar.only{background:var(--red);color:#fff}
-.tagbar.dist{background:var(--navy);color:var(--navy-ink)}
-.card-body{padding:16px}
-.head{display:grid;grid-template-columns:184px minmax(0,1fr);gap:20px;align-items:start}
-.poster img{width:184px;aspect-ratio:2/3;object-fit:cover;border-radius:12px;display:block;background:var(--fact)}
-.content{min-width:0}
-.loc{margin-top:12px;background:var(--fact);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
-.loc-value{font-size:16.5px;font-weight:700;line-height:1.55;margin-top:7px}
+.tagbar.dist{background:var(--navy);color:#fff}
+.tagbar.both{background:var(--gold);color:var(--gold-ink)}
+.card-body{display:grid;grid-template-columns:5.9rem minmax(0,1fr)}
+.spine{
+  display:flex;justify-content:center;padding:1.3rem 0;color:#fff
+}
+.spine span{
+  writing-mode:vertical-rl;text-orientation:mixed;
+  font-size:1.55rem;font-weight:900;letter-spacing:.22em;line-height:1.55
+}
+.card-content{min-width:0;padding:1.1rem 1.25rem 1.25rem}
+.topline{display:flex;align-items:center;justify-content:space-between;gap:.7rem}
+.film{color:var(--muted);font-size:.92rem;font-weight:700}
+.pub{color:var(--red);font-weight:900;white-space:nowrap;margin-left:.45rem}
+.now,.ended{
+  font-size:.8rem;font-weight:900;border-radius:999px;padding:.14rem .65rem;white-space:nowrap
+}
+.now{color:var(--red);border:1.5px solid var(--red)}
+.ended{color:var(--muted);border:1.5px solid var(--line)}
+.gift{font-size:1.72rem;font-weight:900;line-height:1.34;margin:.35rem 0 0;letter-spacing:-.01em}
+.loc{margin-top:.85rem;background:var(--fact);border:1px solid var(--line);border-radius:.8rem;padding:.8rem .95rem}
+.loc-value{font-size:1.03rem;font-weight:700;line-height:1.58;margin-top:.5rem}
 .loc-value strong{font-weight:900}
-.loc-value .warn{color:var(--accent);font-weight:900}
-.topline{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.film{color:var(--muted);font-size:13.5px;font-weight:700;letter-spacing:.02em}
-.pub{color:var(--accent);font-weight:900;white-space:nowrap}
-.now{font-size:12.5px;font-weight:900;color:var(--accent);border:1.5px solid var(--accent);border-radius:999px;padding:2px 9px;white-space:nowrap}
-.gift{font-size:27px;font-weight:900;line-height:1.32;margin:5px 0 0;letter-spacing:-.01em}
-
-.facts{margin:16px 0 0;padding:0;list-style:none;border-top:1px solid var(--line)}
+.warn{color:var(--red);font-weight:900}
+.places{display:grid;gap:.4rem;margin:.6rem 0 .1rem;padding:0;list-style:none}
+.places li{
+  border:1.5px solid var(--red);border-radius:.6rem;background:var(--panel);
+  padding:.38rem .75rem;font-size:.96rem;font-weight:900;line-height:1.4
+}
+.facts{margin:1rem 0 0;padding:0;list-style:none;border-top:1px solid var(--line)}
 .facts li{
-  display:grid;grid-template-columns:124px minmax(0,1fr);gap:12px;
-  padding:10px 0;border-bottom:1px solid var(--line);align-items:start
+  display:grid;grid-template-columns:8.2rem minmax(0,1fr);gap:.85rem;
+  padding:.68rem 0;border-bottom:1px solid var(--line);align-items:start
 }
 .fact-label{
-  display:inline-flex;align-items:center;justify-content:center;gap:4px;
+  display:inline-flex;align-items:center;justify-content:center;
   background:var(--fact);border:1px solid var(--line);border-radius:999px;
-  padding:4px 7px;font-size:13.5px;font-weight:900;white-space:nowrap
+  padding:.32rem .5rem;font-size:.88rem;font-weight:900;white-space:nowrap
 }
-.fact-value{font-size:16.5px;font-weight:600;line-height:1.55;padding-top:2px}
+.fact-value{font-size:1.03rem;font-weight:600;line-height:1.58;padding-top:.12rem}
 .fact-value strong{font-weight:900}
-.fact-value .warn{color:var(--accent);font-weight:900}
 .facts li.ticket-row .fact-label{background:var(--red);border-color:var(--red);color:#fff}
 .facts li.ticket-row .fact-value{padding-top:0}
-.ticket-split{border:1.5px solid var(--line);border-radius:12px;overflow:hidden}
-.ticket-half{display:flex;gap:10px;align-items:baseline;padding:9px 12px}
+.ticket-split{border:1.5px solid var(--line);border-radius:.8rem;overflow:hidden}
+.ticket-half{display:flex;gap:.65rem;align-items:baseline;padding:.58rem .8rem}
 .ticket-half.ok{background:var(--ok-bg)}
 .ticket-half.no{background:var(--no-bg)}
 .ticket-half.when{background:var(--when-bg)}
 .ticket-half+.ticket-half{border-top:1.5px solid var(--line)}
-.ticket-head{flex:none;min-width:76px;font-size:14px;font-weight:900;white-space:nowrap}
+.ticket-head{flex:none;min-width:4.9rem;font-size:.9rem;font-weight:900;white-space:nowrap}
 .ticket-half.ok .ticket-head{color:var(--ok-ink)}
 .ticket-half.no .ticket-head{color:var(--no-ink)}
 .ticket-half.when .ticket-head{color:var(--when-ink)}
 .ticket-text{font-weight:700}
-.places{display:grid;gap:6px;margin:9px 0 1px;padding:0;list-style:none}
-.places li{
-  display:block;border:1.5px solid var(--red);border-radius:10px;background:var(--panel);
-  padding:6px 11px;font-size:15px;font-weight:900;line-height:1.35
-}
-
-.links{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.links{display:flex;gap:.55rem;flex-wrap:wrap;margin-top:.95rem}
 .origin{
-  display:inline-flex;align-items:center;gap:6px;text-decoration:none;
-  font-weight:900;font-size:15px;border:1.5px solid var(--line);border-radius:11px;
-  padding:9px 14px;min-height:44px;background:var(--panel)
+  display:inline-flex;align-items:center;gap:.4rem;text-decoration:none;
+  font-weight:900;font-size:.95rem;border:1.5px solid var(--line);border-radius:.7rem;
+  padding:.55rem .95rem;min-height:2.75rem;background:var(--panel)
 }
-.origin:hover{border-color:var(--accent);color:var(--accent)}
-.origin small{color:var(--muted);font-weight:500;font-size:13px}
+.origin:hover{border-color:var(--red);color:var(--red)}
+.origin small{color:var(--muted);font-weight:500;font-size:.82rem}
 
-.cinema-filter{margin:0 0 14px;background:var(--panel);border:1.5px solid var(--line);border-radius:16px;padding:12px;box-shadow:var(--shadow)}
-.cinema-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 2px 10px}
-.cinema-head b{font-size:16px;font-weight:900}
-.cinema-head span{color:var(--muted);font-size:13px;font-weight:700}
-.cinema-chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(82px,1fr));gap:8px}
-.cinema-chip{
-  cursor:pointer;font:inherit;font-size:17px;font-weight:900;color:var(--ink);
-  background:var(--fact);border:1.5px solid var(--line);border-radius:12px;
-  padding:9px 6px;min-height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px
+.empty{
+  display:none;text-align:center;background:var(--panel);border:1.5px dashed var(--line);
+  border-radius:1.05rem;padding:2.4rem 1.3rem;color:var(--muted)
 }
-.cinema-chip small{font-size:12.5px;font-weight:900;color:var(--muted)}
-.cinema-chip:hover{border-color:var(--accent)}
-.cinema-chip[aria-pressed="true"]{color:#fff;background:var(--red);border-color:var(--red)}
-.cinema-chip[aria-pressed="true"] small{color:rgba(255,255,255,.85)}
-.cinema-note{display:none;margin:10px 2px 0;color:var(--muted);font-size:13.5px;font-weight:700;line-height:1.6}
-.cinema-note.show{display:block}
-.cinema-note b{color:var(--accent)}
+.empty.show{display:block}
+.empty[hidden]{display:none}
+.empty b{display:block;color:var(--ink);font-size:1.2rem;margin-bottom:.4rem}
+.empty p{margin:0 0 1rem;font-size:.98rem;line-height:1.6}
+.empty button{
+  cursor:pointer;font-size:.98rem;font-weight:900;color:#fff;
+  background:var(--red);border:0;border-radius:.7rem;padding:.7rem 1.3rem;min-height:2.9rem
+}
 
-.tabs{display:flex;gap:8px;margin:0 0 16px}
-.tab-btn{
-  flex:1;cursor:pointer;font:inherit;font-size:16px;font-weight:900;
-  color:var(--muted);background:var(--panel);border:1.5px solid var(--line);
-  border-radius:13px;padding:11px 10px;min-height:48px
+.overview,.nonamb{
+  margin-top:1.4rem;background:var(--panel);border:1.5px solid var(--line);
+  border-radius:1.05rem;padding:1.2rem 1.3rem;box-shadow:var(--shadow)
 }
-.tab-btn small{display:block;font-size:12.5px;font-weight:700;margin-top:1px}
-.tab-btn[aria-pressed="true"]{color:#fff;background:var(--red);border-color:var(--red)}
-.tab-btn[data-view="archived"][aria-pressed="true"]{background:var(--muted);border-color:var(--muted)}
-.card[data-status="archived"]{opacity:.82}
-.card[data-status="archived"] .poster img{filter:grayscale(.65)}
-.ended{font-size:12.5px;font-weight:900;color:var(--muted);border:1.5px solid var(--line);border-radius:999px;padding:2px 9px;white-space:nowrap}
-.nonamb{margin-top:28px;background:var(--panel);border:1.5px dashed var(--line);border-radius:16px;padding:18px}
-.nonamb h2{font-size:20px;margin:0 0 4px}
-.nonamb .nonamb-note{margin:0 0 12px;color:var(--muted);font-size:14.5px;line-height:1.6}
-.nonamb-empty{margin:0;background:var(--fact);border:1px solid var(--line);border-radius:12px;padding:14px 16px;font-size:15.5px;font-weight:700;line-height:1.6}
-.nonamb-list{margin:0;padding:0;list-style:none}
-.nonamb-list li{padding:11px 2px;border-top:1px solid var(--line);font-size:15.5px;line-height:1.6}
-.nonamb-list li:first-child{border-top:0;padding-top:2px}
+.overview{border-color:var(--gold)}
+.overview h2,.nonamb h2{font-size:1.28rem;font-weight:900;margin:0 0 .35rem}
+.overview p,.nonamb .nonamb-note{margin:0;color:var(--muted);font-size:.96rem;line-height:1.65}
+.nonamb{border-style:dashed}
+.nonamb-empty{margin:.8rem 0 0;background:var(--fact);border:1px solid var(--line);border-radius:.8rem;padding:.9rem 1rem;font-size:.98rem;font-weight:700;line-height:1.6}
+.nonamb-list{margin:.4rem 0 0;padding:0;list-style:none}
+.nonamb-list li{padding:.7rem .1rem;border-top:1px solid var(--line);font-size:.98rem;line-height:1.65}
+.nonamb-list li:first-child{border-top:0}
 .nonamb-list b{font-weight:900}
-.nonamb-list .limited{color:var(--accent);font-weight:900}
-.nonamb-list a{font-weight:900;color:var(--accent)}
-.overview{margin-top:28px;background:var(--panel);border:2px solid var(--gold-line);border-radius:16px;padding:18px;box-shadow:var(--shadow)}
-.overview h2{font-size:20px;margin:0 0 4px}
-.overview p{margin:0;color:var(--muted);font-size:14.5px;line-height:1.6}
-.foot{margin-top:26px;color:var(--muted);font-size:13px;line-height:1.8;border-top:1px solid var(--line);padding-top:16px}
-
-.search-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:4px}
-.search-foot .search-meta{margin-top:0}
-.export-btn{
-  flex:none;display:inline-flex;align-items:center;gap:7px;cursor:pointer;
-  font:inherit;font-size:15px;font-weight:900;color:#fff;
-  background:var(--red);border:0;border-radius:11px;
-  padding:9px 16px;min-height:44px;white-space:nowrap
-}
-.export-btn:hover{filter:brightness(1.08)}
-.export-btn:disabled{opacity:.6;cursor:wait}
-.export-btn svg{width:19px;height:19px;display:block}
+.nonamb-list .limited{color:var(--red);font-weight:900}
+.nonamb-list a{font-weight:900;color:var(--red)}
+.foot{margin-top:1.6rem;color:var(--muted);font-size:.86rem;line-height:1.75;border-top:1px solid var(--line);padding-top:1rem}
 .print-head{display:none}
-.export-msg{display:none;margin:8px 2px 0 32px;font-size:13.5px;font-weight:700;color:var(--accent)}
-.export-msg.show{display:block}
 
 /* 匯出 HTML：先選據點 */
 .export-modal{
   position:fixed;inset:0;z-index:60;display:grid;place-items:center;
-  background:rgba(20,19,16,.55);padding:16px
+  background:rgba(33,29,22,.55);padding:1rem
 }
 .export-modal[hidden]{display:none}
 .export-dialog{
-  width:min(640px,100%);max-height:calc(100dvh - 32px);overflow:auto;
+  width:min(42rem,100%);max-height:calc(100dvh - 2rem);overflow:auto;
   background:var(--panel);color:var(--ink);border:1.5px solid var(--line);
-  border-radius:18px;padding:20px;box-shadow:var(--shadow)
+  border-radius:1.15rem;padding:1.4rem;box-shadow:var(--shadow)
 }
-.export-dialog h2{margin:0;font-size:23px;font-weight:900;line-height:1.3}
-.export-dialog .export-sub{margin:6px 0 16px;color:var(--muted);font-size:14.5px;font-weight:700;line-height:1.6}
-.export-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.export-dialog h2{margin:0;font-size:1.5rem;font-weight:900;line-height:1.3}
+.export-dialog .export-sub{margin:.45rem 0 1.1rem;color:var(--muted);font-size:.96rem;font-weight:700;line-height:1.65}
+.export-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.65rem}
 .export-cinema{
-  cursor:pointer;font:inherit;color:var(--ink);text-align:left;
-  background:var(--fact);border:2px solid var(--line);border-radius:14px;
-  padding:13px 14px;min-height:76px;display:flex;flex-direction:column;justify-content:center;gap:2px
+  cursor:pointer;color:var(--ink);text-align:left;
+  background:var(--fact);border:2px solid var(--line);border-radius:.9rem;
+  padding:.85rem .95rem;min-height:5rem;display:flex;flex-direction:column;justify-content:center;gap:.12rem
 }
-.export-cinema b{font-size:21px;font-weight:900;line-height:1.2}
-.export-cinema span{font-size:12.5px;font-weight:700;color:var(--muted);line-height:1.35}
-.export-cinema small{font-size:13px;font-weight:900;color:var(--accent)}
-.export-cinema:hover,.export-cinema:focus-visible{border-color:var(--accent);outline:none}
-.export-cinema.preselected{border-color:var(--accent)}
+.export-cinema b{font-size:1.35rem;font-weight:900;line-height:1.2}
+.export-cinema span{font-size:.82rem;font-weight:700;color:var(--muted);line-height:1.4}
+.export-cinema small{font-size:.88rem;font-weight:900;color:var(--red)}
+.export-cinema:hover,.export-cinema:focus-visible{border-color:var(--red)}
+.export-cinema.preselected{border-color:var(--red)}
 .export-cinema:disabled{opacity:.55;cursor:wait}
 .export-cancel{
-  cursor:pointer;font:inherit;font-size:15px;font-weight:900;color:var(--ink);
-  background:transparent;border:1.5px solid var(--line);border-radius:11px;
-  padding:10px 18px;min-height:44px;margin-top:16px
+  cursor:pointer;font-size:.98rem;font-weight:900;color:var(--ink);
+  background:transparent;border:1.5px solid var(--line);border-radius:.7rem;
+  padding:.65rem 1.2rem;min-height:2.9rem;margin-top:1.1rem
 }
-.export-cancel:hover{border-color:var(--accent);color:var(--accent)}
+.export-cancel:hover{border-color:var(--red);color:var(--red)}
 
-
+@media(max-width:1020px){
+  .main-grid{grid-template-columns:14.5rem minmax(0,1fr)}
+  .site-head h1{font-size:2.3rem}
+}
+@media(max-width:840px){
+  .main-grid{grid-template-columns:minmax(0,1fr)}
+  .index-panel{position:static;max-height:none;overflow:visible}
+  .index-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:.15rem .6rem}
+  .searchbox{margin-left:0;width:100%}
+}
 @media(max-width:640px){
-  .wrap{padding:12px 12px 44px}
-  .searchbar{top:6px;padding:8px 10px;border-radius:14px}
-  #search{font-size:16px}
-  .search-meta{margin-left:2px}
-  .search-foot{flex-wrap:wrap}
-  .export-btn{font-size:14px;padding:8px 13px;margin-left:auto}
+  .wrap{padding:1rem .75rem 2.8rem}
+  .site-head h1{font-size:1.72rem}
+  .head-controls{width:100%}
+  .export-btn{flex:1;justify-content:center}
+  .usage-bar{padding:.85rem 1rem;font-size:.96rem;gap:.45rem 1rem}
+  .filter-card{padding:1rem .9rem}
+  .cinema-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem}
+  .cinema-btn{min-height:4rem;padding:.6rem .25rem}
+  .cinema-btn b{font-size:1.18rem}
+  .cat-pills{width:100%}
+  .cat-btn{flex:1 1 42%;padding:.6rem .5rem}
+  .view-toggle{margin-left:0}
+  .index-list{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .index-film{font-size:.94rem}
+  .index-gift{display:none}
+  .tagbar{font-size:.98rem;padding:.6rem .7rem}
+  .card-body{grid-template-columns:3.7rem minmax(0,1fr)}
+  .spine{padding:1rem 0}
+  .spine span{font-size:1.18rem;letter-spacing:.16em}
+  .card-content{padding:.95rem .95rem 1.05rem}
+  .gift{font-size:1.36rem}
+  .loc-value{font-size:.98rem}
+  .facts li{grid-template-columns:6.9rem minmax(0,1fr);gap:.6rem;padding:.6rem 0}
+  .fact-label{font-size:.8rem;padding:.3rem .3rem}
+  .fact-value{font-size:.98rem;line-height:1.52}
+  .facts li.ticket-row{grid-template-columns:minmax(0,1fr);gap:.5rem}
+  .facts li.ticket-row .fact-label{justify-self:start;padding:.32rem 1rem}
+  .ticket-half{gap:.5rem;padding:.52rem .65rem}
+  .ticket-head{min-width:4.4rem;font-size:.85rem}
+  .places li{font-size:.9rem}
   .export-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .export-dialog{padding:16px}
-  .list{gap:13px}
-  .card{border-radius:16px}
-  .tagbar{font-size:16.5px;padding:10px 12px}
-  .card-body{padding:12px}
-  .head{grid-template-columns:126px minmax(0,1fr);gap:14px}
-  .loc{margin-top:10px;padding:10px 11px}
-  .loc-value{font-size:15.5px}
-  .poster img{width:126px;border-radius:10px}
-  .film{font-size:12.5px}
-  .gift{font-size:21px;margin-top:4px}
-  .facts{margin-top:11px}
-  .facts li{grid-template-columns:108px minmax(0,1fr);gap:9px;padding:9px 0}
-  .fact-label{font-size:12.5px;padding:4px 5px}
-  .fact-value{font-size:15.5px;line-height:1.5}
-  .facts li.ticket-row{grid-template-columns:minmax(0,1fr);gap:8px}
-  .facts li.ticket-row .fact-label{justify-self:start;padding:4px 14px}
-  .ticket-half{gap:8px;padding:8px 10px}
-  .ticket-head{min-width:70px;font-size:13.5px}
-  .places li{font-size:13.5px;padding:4px 9px}
-  .origin{font-size:14px;padding:8px 11px}
+  .export-dialog{padding:1.05rem}
 }
-@media(max-width:380px){
-  .head{grid-template-columns:112px minmax(0,1fr);gap:12px}
-  .poster img{width:112px}
-  .gift{font-size:20px}
-  .facts li{grid-template-columns:104px minmax(0,1fr);gap:8px}
-  .fact-value{font-size:15px}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
 }
 
-/* 瀏覽器列印（Ctrl+P）：A4 專用版面。正式匯出走「匯出 HTML」。 */
+/* 瀏覽器列印（Ctrl+P）：只印活動卡 */
 @media print{
   @page{size:A4;margin:11mm 10mm}
-  :root{
-    --bg:#fff;--panel:#fff;--ink:#141310;--muted:#55504a;--line:#cfc8b8;
-    --accent:#b30d28;--gold:#f7c948;--gold-ink:#2a1d00;--gold-line:#8a6400;
-    --red:#c8102e;--navy:#14213d;--navy-ink:#fff;--fact:#f7f2e7;
-    --ok-bg:#e7f3ea;--ok-ink:#146c2e;--no-bg:#fdecea;--no-ink:#b30d28;
-    --when-bg:#fff3d1;--when-ink:#8a5a00;--shadow:none
-  }
   *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   body{background:#fff;padding-bottom:0}
   .wrap{max-width:none;margin:0;padding:0}
-  .searchbar,.cinema-filter,.empty,.links,.overview,.tabs,.nonamb,.export-modal{display:none!important}
-  .print-head{display:block;margin:0 0 10px;padding-bottom:8px;border-bottom:2.5px solid var(--ink)}
-  .print-head h1{font-size:23px;font-weight:900;margin:0;line-height:1.25}
-  .print-head p{margin:4px 0 0;color:var(--muted);font-size:13.5px;font-weight:700}
+  .site-head,.usage-bar,.filter-card,.index-panel,.empty,.links,
+  .overview,.nonamb,.export-modal,.export-msg{display:none!important}
+  .print-head{display:block;margin:0 0 .7rem;padding-bottom:.55rem;border-bottom:2.5px solid var(--ink)}
+  .print-head h1{font-size:1.45rem;font-weight:900;margin:0;line-height:1.25}
+  .print-head p{margin:.3rem 0 0;color:var(--muted);font-size:.88rem;font-weight:700}
+  .main-grid{display:block;margin:0}
   .list{display:block}
-  .card{
-    box-shadow:none;border:1.5px solid var(--line);border-radius:14px;
-    margin:0 0 12px;break-inside:avoid;page-break-inside:avoid
-  }
-  .tagbar{font-size:16px;padding:8px 12px}
-  .card-body{padding:12px 14px}
-  .head{grid-template-columns:132px minmax(0,1fr);gap:16px}
-  .poster img{width:132px;border-radius:9px}
-  .film{font-size:12.5px}
-  .gift{font-size:23px}
-  .loc{margin-top:9px;padding:9px 11px}
-  .loc-value{font-size:15px}
-  .facts{margin-top:10px}
-  .facts li{grid-template-columns:114px minmax(0,1fr);gap:10px;padding:7px 0}
-  .fact-label{font-size:12.5px}
-  .fact-value{font-size:15px;line-height:1.5}
-  .places li{font-size:14px;padding:4px 9px}
-  .foot{margin-top:8px;padding-top:8px;font-size:11px;line-height:1.6}
+  .card{box-shadow:none;margin:0 0 .8rem;break-inside:avoid;page-break-inside:avoid}
+  .foot{margin-top:.6rem;padding-top:.55rem;font-size:.72rem}
 }
 </style>
 </head>
 <body>
 <main class="wrap">
-  <div class="searchbar" id="searchbar" role="search">
-    <div class="search-row">
-      <span class="search-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.8-3.8"></path></svg></span>
-      <input id="search" type="search" autocomplete="off" enterkeyhint="search"
-        placeholder="搜尋片名、贈品、影城或關鍵字" aria-label="搜尋活動">
-      <button class="search-clear" id="search-clear" type="button" aria-label="清除搜尋">✕ 清除</button>
+  <header class="site-head">
+    <div>
+      <p class="head-kicker">國賓影城 · 現場活動彙整</p>
+      <h1 id="page-title">片商活動・贈品・海報統整</h1>
+      <p class="head-meta" id="head-meta"></p>
     </div>
-    <div class="search-foot">
-      <p class="search-meta" id="search-meta" aria-live="polite"></p>
+    <div class="head-controls">
+      <div class="fontctl" role="group" aria-label="字體大小">
+        <button id="font-dec" type="button" aria-label="縮小字體">A−</button>
+        <span id="font-size">100%</span>
+        <button id="font-inc" type="button" aria-label="放大字體">A＋</button>
+      </div>
       <button class="export-btn" id="export-btn" type="button">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"></path><path d="m7 10 5 5 5-5"></path><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"></path></svg>
         <span id="export-btn-text">匯出 HTML</span>
       </button>
     </div>
-    <p class="export-msg" id="export-msg" aria-live="polite"></p>
+  </header>
+  <p class="export-msg" id="export-msg" aria-live="polite"></p>
+
+  <div class="usage-bar" aria-label="現場用法">
+    <b>現場用法</b>
+    <span class="step"><span class="num">1</span>點自己的影城</span>
+    <span class="step"><span class="num">2</span>點分類，或點快速索引跳到活動</span>
+    <span class="step"><span class="num">3</span>客人問贈品，看卡片的「怎麼拿／限制」</span>
   </div>
+
+  <section class="filter-card" aria-label="依影城看">
+    <div class="filter-head"><h2>依影城看</h2><span>點自己的影城，只看這裡能用的活動</span></div>
+    <div class="cinema-grid" id="cinema-grid" role="group" aria-label="選擇影城"></div>
+    <div class="filter-row">
+      <div class="cat-pills" id="cat-pills" role="group" aria-label="活動分類"></div>
+      <div class="searchbox" id="searchbox" role="search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.8-3.8"></path></svg>
+        <input id="search" type="search" autocomplete="off" enterkeyhint="search"
+          placeholder="搜尋片名、贈品、關鍵字" aria-label="搜尋活動">
+        <button class="search-clear" id="search-clear" type="button" aria-label="清除搜尋">✕ 清除</button>
+      </div>
+    </div>
+    <div class="filter-foot">
+      <p class="available" id="available" aria-live="polite"></p>
+      <p class="search-meta" id="search-meta"></p>
+      <div class="view-toggle" role="group" aria-label="活動狀態">
+        <button class="view-btn" type="button" data-view="active" aria-pressed="true">進行中<small id="tab-active-count"></small></button>
+        <button class="view-btn" type="button" data-view="archived" aria-pressed="false">已下檔<small id="tab-archived-count"></small></button>
+      </div>
+    </div>
+  </section>
 
   <div class="export-modal" id="export-modal" hidden>
     <div class="export-dialog" role="dialog" aria-modal="true" aria-labelledby="export-title">
       <h2 id="export-title">匯出 HTML：先選據點</h2>
-      <p class="export-sub">點一家據點就匯出該據點的檔案，只含這家進行中的活動，頁首會大字標據點與匯出日期。單一 HTML 檔可放共享資料夾，售票電腦離線也能開。</p>
+      <p class="export-sub">點一家據點就匯出該據點的檔案，只含這家進行中的活動，頁首大字標據點與匯出日期，檔內有分類篩選、快速索引與 A−／A＋。單一 HTML 檔可放共享資料夾，售票電腦離線也能開。</p>
       <div class="export-grid" id="export-grid" role="group" aria-label="選擇要匯出的據點"></div>
       <button class="export-cancel" id="export-cancel" type="button">取消</button>
     </div>
   </div>
-
-  <section class="cinema-filter" aria-label="依影城篩選">
-    <div class="cinema-head"><b>依影城看</b><span>點自己的影城，只看這裡能用的活動</span></div>
-    <div class="cinema-chips" id="cinema-chips" role="group" aria-label="選擇影城"></div>
-    <p class="cinema-note" id="cinema-note"></p>
-  </section>
 
   <div class="print-head" aria-hidden="true">
     <h1>片商活動・贈品・海報統整 — 最近活動</h1>
     <p id="print-meta"></p>
   </div>
 
-  <div class="tabs" role="group" aria-label="活動狀態">
-    <button class="tab-btn" type="button" data-view="active" aria-pressed="true">進行中<small id="tab-active-count"></small></button>
-    <button class="tab-btn" type="button" data-view="archived" aria-pressed="false">已下檔<small id="tab-archived-count">結束後保留 1 週</small></button>
-  </div>
-
-  <section id="list" class="list" aria-label="活動清單"></section>
-
-  <div class="empty" id="empty">
-    <b id="empty-title">找不到符合的活動</b>
-    <p id="empty-text">換個關鍵字試試，例如片名、贈品名稱或影城名稱。</p>
-    <button type="button" id="empty-clear">清除搜尋，看全部活動</button>
+  <div class="main-grid">
+    <aside class="index-panel" aria-label="快速索引">
+      <div class="index-head"><h2>快速索引</h2><span id="index-count"></span></div>
+      <div class="index-list" id="index-list"></div>
+    </aside>
+    <div>
+      <section id="list" class="list" aria-label="活動清單"></section>
+      <div class="empty" id="empty">
+        <b id="empty-title">找不到符合的活動</b>
+        <p id="empty-text">換個關鍵字試試，例如片名、贈品名稱或影城名稱。</p>
+        <button type="button" id="empty-clear">清除篩選，看全部活動</button>
+      </div>
+    </div>
   </div>
 
   <section class="overview" id="overview">
@@ -369,11 +457,11 @@ a{color:inherit}
 
   <section class="nonamb" id="nonamb" aria-label="非國賓活動">
     <h2>非國賓活動（限定其他同業）</h2>
-    <p class="nonamb-note">以下活動國賓沒有、限定其他影城同業。客人問到時，可直接說明國賓沒有這個活動、是哪一家限定的。上面正常卡片只放國賓能用的。</p>
+    <p class="nonamb-note">以下活動國賓沒有、限定其他影城同業。客人問到時，可直接說明國賓沒有這個活動、是哪一家限定的。</p>
     <div id="nonamb-body"></div>
   </section>
 
-  <p class="foot">資料來源：過去一個月各片商（包含動漫片商木棉花、羚邦、曼迪、普威爾、華藝、Ani-One）與國賓影城於 Facebook、Instagram、Threads 發布的原文（連結見各活動），正常卡片只放國賓能用的活動，抽獎與影人場不收；限定其他同業的活動只以文字列在頁面最下面「非國賓活動」。活動時間過了會移到「已下檔」保留 1 週，超過 1 週刪除。影片是否收錄以國賓影城官網正在上映與即將上映片單為準。票價、場次與贈品數量以現場公告為準。</p>
+  <p class="foot">資料來源：各片商與國賓影城於 Facebook、Instagram、Threads 發布的原文（連結見各活動）；正常卡片只放國賓能用的活動，抽獎與影人場不收。活動時間過了移到「已下檔」保留 1 週，超過 1 週刪除。場次與贈品數量以現場公告為準。</p>
 </main>
 <script>
 /* 34 則資料；每則只留可快速掃讀的重點。
@@ -1013,7 +1101,7 @@ acts.sort(function(a,b){return a.pub<b.pub?1:-1});
    - 有 places 限定名單 → 只適用名單內的影城（別名比對，如「國賓鉅院」算國賓大戲院）；
    - 地點寫全台／全上映影城 → 全部適用，扣掉「不含○○」排除的；
    - 地點或標籤寫僅／限定且點名特定影城 → 只適用點名的；
-   - 其餘未限定據點（國賓有上映、未列據點）→ 全部適用，頁面會註明以現場公告為準。 */
+   - 其餘未限定據點（國賓有上映、未列據點）→ 全部適用。 */
 var CINEMAS=[
  {id:"daxi",label:"西門",full:"國賓大戲院",aliases:["國賓大戲院","大戲院","國賓鉅院","鉅院"]},
  {id:"changchun",label:"長春",full:"台北長春國賓影城",aliases:["長春"]},
@@ -1056,55 +1144,107 @@ function cinemaIdsFor(x){
   return all;
 }
 acts.forEach(function(x){x.cinemas=cinemaIdsFor(x)});
+
+/* 分類：特別場・套票看贈品／時間／怎麼拿（不看可領票種，避免「不適用：特別場」誤判）；
+   其餘歸海報・隨票贈；限定影城 = 不是全台國賓都適用（可與前兩類重疊）。 */
+var CATS=[
+ {id:"all",label:"全部活動"},
+ {id:"poster",label:"海報・隨票贈"},
+ {id:"special",label:"特別場・套票"},
+ {id:"limited",label:"限定影城"}
+];
+function actCategories(x){
+  var text=[x.gift].concat(x.facts.filter(function(f){
+    return f[0].indexOf("可領票種")===-1;
+  }).map(function(f){return f[1].replace(/<[^>]+>/g," ")})).join(" ");
+  var special=/特別場|套票|搶先場|應援場|倒數場|聖誕場|沉浸場|最終回歸場|紀念場|宴席場/.test(text);
+  var cats=[special?"special":"poster"];
+  if(x.cinemas.length<CINEMAS.length)cats.push("limited");
+  return cats;
+}
+acts.forEach(function(x){x.cats=actCategories(x)});
+function catLabel(id){
+  for(var i=0;i<CATS.length;i++)if(CATS[i].id===id)return CATS[i].label;
+  return "";
+}
 function pubLabel(x){var p=x.pub.split("T")[0].split("-");return Number(p[1])+"/"+Number(p[2])+" 發布"}
 function norm(s){return String(s).toLowerCase().replace(/\s+/g,"")}
 function haystack(x){
   var parts=[x.film,x.gift,x.tag,pubLabel(x),x.status==="archived"?"已下檔":"進行中"];
   x.facts.forEach(function(f){parts.push(f[0],f[1].replace(/<[^>]+>/g," "))});
   if(x.places)parts=parts.concat(x.places);
-  x.cinemas.forEach(function(id){parts.push(cinemaLabel(id))});
+  x.cinemas.forEach(function(id){parts.push(cinemaLabel(id),cinemaFull(id))});
+  x.cats.forEach(function(id){parts.push(catLabel(id))});
   x.links.forEach(function(l){parts.push(l.label,l.small)});
   return norm(parts.join(" "));
 }
-document.getElementById("list").innerHTML=acts.map(function(x,i){
-  return '<article class="card" data-idx="'+i+'" data-status="'+x.status+'" data-cinemas="'+x.cinemas.join(" ")+'" data-search="'+esc(haystack(x))+'">'
+
+/* 左邊直式色塊：不用海報圖，依片名固定配色、直排片名。 */
+var SPINES=["#7a1f2b","#16283f","#0f4c4c","#4a234a","#8a3b12","#2b2d6e","#4c5a1f","#5b3a1e","#334155","#14532d","#6d28d9","#9a3412"];
+function spineColor(x){
+  var h=0;
+  for(var i=0;i<x.film.length;i++)h=(h*31+x.film.charCodeAt(i))>>>0;
+  return SPINES[h%SPINES.length];
+}
+function cardHtml(x,id,extraAttrs){
+  return '<article class="card" id="'+id+'" data-status="'+x.status+'" data-cinemas="'+x.cinemas.join(" ")
+    +'" data-cats="'+x.cats.join(" ")+'"'+(extraAttrs||"")+'>'
     +'<div class="tagbar '+x.kind+'">'+esc(x.tag)+'</div>'
     +'<div class="card-body">'
-      +'<div class="head">'
-        +'<div class="poster"><img src="'+x.img+'" alt="'+esc(x.alt)+'" loading="lazy"></div>'
-        +'<div class="content">'
-          +'<div class="topline"><div class="film">《'+esc(x.film)+'》 <span class="pub">'+pubLabel(x)+'</span></div>'+(x.status==="archived"?'<span class="ended">已下檔</span>':(x.now?'<span class="now">進行中</span>':''))+'</div>'
-          +'<h2 class="gift">'+esc(x.gift)+'</h2>'
-          +locationHtml(x)
-        +'</div>'
+      +'<div class="spine" style="background:'+spineColor(x)+'" aria-hidden="true"><span>'+esc(x.film)+'</span></div>'
+      +'<div class="card-content">'
+        +'<div class="topline"><div class="film">《'+esc(x.film)+'》<span class="pub">'+pubLabel(x)+'</span></div>'
+        +(x.status==="archived"?'<span class="ended">已下檔</span>':(x.now?'<span class="now">進行中</span>':''))+'</div>'
+        +'<h2 class="gift">'+esc(x.gift)+'</h2>'
+        +locationHtml(x)+factsHtml(x)+linksHtml(x)
       +'</div>'
-      +factsHtml(x)+linksHtml(x)
     +'</div></article>';
+}
+function indexItemHtml(x,targetId){
+  return '<button class="index-item" type="button" data-target="'+targetId+'" data-cats="'+x.cats.join(" ")+'">'
+    +'<span class="index-bar" style="background:'+spineColor(x)+'"></span>'
+    +'<span class="index-text"><span class="index-film">《'+esc(x.film)+'》</span>'
+    +'<span class="index-gift">'+esc(x.gift)+'</span>'
+    +'<span class="index-pub">'+pubLabel(x)+'</span></span></button>';
+}
+
+document.getElementById("list").innerHTML=acts.map(function(x,i){
+  return cardHtml(x,"card-"+i,' data-idx="'+i+'" data-search="'+esc(haystack(x))+'"');
 }).join("");
 
-/* 即時搜尋：片名、贈品、地點/影城與所有重點文字；多個關鍵字以空白分隔，全部符合才顯示。 */
 var searchInput=document.getElementById("search");
-var searchbar=document.getElementById("searchbar");
+var searchbox=document.getElementById("searchbox");
 var searchMeta=document.getElementById("search-meta");
+var availableEl=document.getElementById("available");
 var emptyBox=document.getElementById("empty");
 var overview=document.getElementById("overview");
+var indexList=document.getElementById("index-list");
+var indexCount=document.getElementById("index-count");
 var cards=Array.prototype.slice.call(document.querySelectorAll("#list .card"));
 
 var currentView="active";
 var currentCinema="all";
-var cinemaChips=document.getElementById("cinema-chips");
-var cinemaNote=document.getElementById("cinema-note");
-cinemaChips.innerHTML=[{id:"all",label:"全部"}].concat(CINEMAS).map(function(c){
-  return '<button class="cinema-chip" type="button" data-cinema="'+c.id+'" aria-pressed="'+(c.id==="all")+'">'
+var currentCat="all";
+
+var cinemaGrid=document.getElementById("cinema-grid");
+cinemaGrid.innerHTML=[{id:"all",label:"全部"}].concat(CINEMAS).map(function(c){
+  return '<button class="cinema-btn" type="button" data-cinema="'+c.id+'" aria-pressed="'+(c.id==="all")+'">'
+    +'<b>'+esc(c.label)+'</b><small data-count></small></button>';
+}).join("");
+var cinemaBtns=Array.prototype.slice.call(cinemaGrid.querySelectorAll(".cinema-btn"));
+
+var catPills=document.getElementById("cat-pills");
+catPills.innerHTML=CATS.map(function(c){
+  return '<button class="cat-btn" type="button" data-cat="'+c.id+'" aria-pressed="'+(c.id==="all")+'">'
     +esc(c.label)+'<small data-count></small></button>';
 }).join("");
-var cinemaBtns=Array.prototype.slice.call(cinemaChips.querySelectorAll(".cinema-chip"));
-function cardInCinema(card){
-  return currentCinema==="all"
-    ||(" "+card.getAttribute("data-cinemas")+" ").indexOf(" "+currentCinema+" ")>-1;
-}
-var tabBtns=Array.prototype.slice.call(document.querySelectorAll(".tab-btn"));
-function countBy(status){return cards.filter(function(c){return c.getAttribute("data-status")===status}).length}
+var catBtns=Array.prototype.slice.call(catPills.querySelectorAll(".cat-btn"));
+var viewBtns=Array.prototype.slice.call(document.querySelectorAll(".view-btn"));
+
+function inCinema(x,id){return id==="all"||x.cinemas.indexOf(id)>-1}
+function inCat(x,id){return id==="all"||x.cats.indexOf(id)>-1}
+function countBy(status){return acts.filter(function(x){return x.status===status}).length}
+
 function renderNonAmb(tokens){
   var body=document.getElementById("nonamb-body");
   var items=nonAmb.filter(function(n){
@@ -1125,128 +1265,181 @@ function renderNonAmb(tokens){
     }).join("")+'</ul>';
   }
 }
-function applySearch(){
+
+function applyFilters(){
   var raw=searchInput.value.trim();
   var tokens=raw.split(/\s+/).map(norm).filter(Boolean);
-  var shown=0;
-  cards.forEach(function(card){
-    var inView=card.getAttribute("data-status")===currentView;
-    var hit=inView&&cardInCinema(card)
+  var shownActs=[];
+  cards.forEach(function(card,i){
+    var x=acts[i];
+    var hit=x.status===currentView&&inCinema(x,currentCinema)&&inCat(x,currentCat)
       &&tokens.every(function(t){return card.getAttribute("data-search").indexOf(t)>-1});
     card.style.display=hit?"":"none";
-    if(hit)shown++;
+    if(hit)shownActs.push({x:x,i:i});
   });
+  var shown=shownActs.length;
+
+  indexList.innerHTML=shown
+    ?shownActs.map(function(s){return indexItemHtml(s.x,"card-"+s.i)}).join("")
+    :'<p class="index-empty">目前篩選下沒有活動。</p>';
+  indexCount.textContent=shown+" 則";
+
   cinemaBtns.forEach(function(btn){
     var id=btn.getAttribute("data-cinema");
     btn.setAttribute("aria-pressed",id===currentCinema?"true":"false");
-    var n=cards.filter(function(card){
-      return card.getAttribute("data-status")===currentView
-        &&(id==="all"||(" "+card.getAttribute("data-cinemas")+" ").indexOf(" "+id+" ")>-1);
+    var n=acts.filter(function(x){
+      return x.status===currentView&&inCat(x,currentCat)&&inCinema(x,id);
     }).length;
     btn.querySelector("[data-count]").textContent=n+" 則";
   });
-  if(currentCinema==="all"){
-    cinemaNote.className="cinema-note";
-    cinemaNote.innerHTML="";
-  }else{
-    cinemaNote.className="cinema-note show";
-    cinemaNote.innerHTML="現在只看 <b>"+esc(cinemaLabel(currentCinema))+"（"+esc(cinemaFull(currentCinema))+"）"+"</b> 能用的活動；"
-      +"未限定據點、全台適用的也包含在內，實際場次與贈品以該影城現場公告為準。";
-  }
-  searchbar.classList.toggle("has-value",raw.length>0);
-  var viewTotal=countBy(currentView);
+  catBtns.forEach(function(btn){
+    var id=btn.getAttribute("data-cat");
+    btn.setAttribute("aria-pressed",id===currentCat?"true":"false");
+    var n=acts.filter(function(x){
+      return x.status===currentView&&inCinema(x,currentCinema)&&inCat(x,id);
+    }).length;
+    btn.querySelector("[data-count]").textContent=n+" 則";
+  });
+  viewBtns.forEach(function(btn){
+    btn.setAttribute("aria-pressed",btn.getAttribute("data-view")===currentView?"true":"false");
+  });
+  document.getElementById("tab-active-count").textContent=countBy("active")+" 則";
+  document.getElementById("tab-archived-count").textContent=countBy("archived")+" 則";
+
+  availableEl.innerHTML=(currentView==="archived"?"已下檔":"目前可用")+" <b>"+shown+"</b> 則";
+  var metaParts=[];
+  metaParts.push(currentCinema==="all"?"全部影城":cinemaFull(currentCinema));
+  metaParts.push(catLabel(currentCat));
+  if(raw)metaParts.push("搜尋「"+raw+"」");
+  if(currentCinema!=="all")metaParts.push("含未限定據點、全台適用的活動");
+  searchMeta.textContent=metaParts.join(" · ");
+  searchbox.classList.toggle("has-value",raw.length>0);
+
   var emptyTitle=document.getElementById("empty-title");
   var emptyText=document.getElementById("empty-text");
   var emptyClear=document.getElementById("empty-clear");
-  if(shown===0&&!raw&&currentCinema==="all"&&currentView==="archived"){
+  if(shown===0&&!raw&&currentCinema==="all"&&currentCat==="all"&&currentView==="archived"){
     emptyTitle.textContent="目前沒有已下檔的活動";
     emptyText.textContent="活動時間過了會自動移到這裡，保留 1 週，超過 1 週就刪除。";
     emptyClear.style.display="none";
   }else{
     emptyTitle.textContent="找不到符合的活動";
-    emptyText.textContent="換個關鍵字試試，例如片名、贈品名稱或影城名稱。";
+    emptyText.textContent="換個影城、分類或關鍵字試試，例如片名、贈品名稱。";
     emptyClear.style.display="";
-    emptyClear.textContent=currentCinema!=="all"?"清除篩選，看全部活動"
-      :(currentView==="archived"?"清除搜尋，看全部已下檔":"清除搜尋，看全部活動");
+    emptyClear.textContent="清除篩選，看全部活動";
   }
   emptyBox.classList.toggle("show",shown===0);
-  overview.style.display=(raw||currentCinema!=="all"||currentView!=="active")?"none":"";
+  overview.style.display=(raw||currentCinema!=="all"||currentCat!=="all"||currentView!=="active")?"none":"";
   renderNonAmb(tokens);
-  var viewLabel=currentView==="archived"?"已下檔":"進行中";
-  var cinemaPart=currentCinema==="all"?"":"「"+esc(cinemaLabel(currentCinema))+"」";
-  searchMeta.innerHTML=(raw||currentCinema!=="all")
-    ? cinemaPart+(raw?"「"+esc(raw)+"」":"")+viewLabel+"找到 <b>"+shown+"</b> 則活動"
-    : viewLabel+" <b>"+viewTotal+"</b> 則活動，輸入關鍵字即時篩選";
-  document.getElementById("tab-active-count").textContent=countBy("active")+" 則";
-  document.getElementById("tab-archived-count").textContent="結束後保留 1 週 · "+countBy("archived")+" 則";
 }
+
 cinemaBtns.forEach(function(btn){
   btn.addEventListener("click",function(){
     currentCinema=btn.getAttribute("data-cinema");
-    applySearch();
+    applyFilters();
   });
 });
-tabBtns.forEach(function(btn){
+catBtns.forEach(function(btn){
+  btn.addEventListener("click",function(){
+    currentCat=btn.getAttribute("data-cat");
+    applyFilters();
+  });
+});
+viewBtns.forEach(function(btn){
   btn.addEventListener("click",function(){
     currentView=btn.getAttribute("data-view");
-    tabBtns.forEach(function(b){b.setAttribute("aria-pressed",b===btn?"true":"false")});
-    applySearch();
+    applyFilters();
   });
 });
-function clearSearch(){
+function clearFilters(){
   searchInput.value="";
-  applySearch();
-  searchInput.focus();
-}
-searchInput.addEventListener("input",applySearch);
-searchInput.addEventListener("keydown",function(e){if(e.key==="Escape")clearSearch()});
-document.getElementById("search-clear").addEventListener("click",clearSearch);
-document.getElementById("empty-clear").addEventListener("click",function(){
   currentCinema="all";
-  clearSearch();
+  currentCat="all";
+  applyFilters();
+}
+searchInput.addEventListener("input",applyFilters);
+searchInput.addEventListener("keydown",function(e){
+  if(e.key==="Escape"){searchInput.value="";applyFilters()}
 });
+document.getElementById("search-clear").addEventListener("click",function(){
+  searchInput.value="";
+  applyFilters();
+  searchInput.focus();
+});
+document.getElementById("empty-clear").addEventListener("click",clearFilters);
+
+/* 快速索引：點了跳到活動卡並閃一下邊框 */
+indexList.addEventListener("click",function(e){
+  var btn=e.target.closest?e.target.closest("[data-target]"):null;
+  if(!btn)return;
+  var card=document.getElementById(btn.getAttribute("data-target"));
+  if(!card)return;
+  Array.prototype.forEach.call(indexList.querySelectorAll(".index-item"),function(b){
+    b.classList.toggle("current",b===btn);
+  });
+  card.scrollIntoView({behavior:"instant",block:"start"});
+  card.classList.add("flash");
+  setTimeout(function(){card.classList.remove("flash")},1600);
+});
+
+/* A−／A＋ 字體調整 */
+var FONT_SCALES=[0.85,0.925,1,1.1,1.2,1.35];
+var FONT_LABELS=["85%","92%","100%","110%","120%","135%"];
+var fontIdx=2;
+var fontDec=document.getElementById("font-dec");
+var fontInc=document.getElementById("font-inc");
+var fontSizeLabel=document.getElementById("font-size");
+function applyFont(){
+  document.documentElement.style.fontSize=(16*FONT_SCALES[fontIdx])+"px";
+  fontSizeLabel.textContent=FONT_LABELS[fontIdx];
+  fontDec.disabled=fontIdx===0;
+  fontInc.disabled=fontIdx===FONT_SCALES.length-1;
+}
+fontDec.addEventListener("click",function(){if(fontIdx>0){fontIdx--;applyFont()}});
+fontInc.addEventListener("click",function(){if(fontIdx<FONT_SCALES.length-1){fontIdx++;applyFont()}});
+applyFont();
+
+/* 頁首日期（台北） */
+(function(){
+  var p=taipeiToday().split("-");
+  var weekdays=["日","一","二","三","四","五","六"];
+  var wd=weekdays[new Date(Date.UTC(+p[0],+p[1]-1,+p[2])).getUTCDay()];
+  document.getElementById("head-meta").textContent=
+    p[0]+"/"+p[1]+"/"+p[2]+"（"+wd+"）· 進行中 "+countBy("active")+" 則活動";
+})();
 
 /* 瀏覽器列印（Ctrl+P）的頁首資訊；正式匯出走下方「匯出 HTML」。 */
 function pad2(n){return (n<10?"0":"")+n}
-function printMetaText(){
+function updatePrintHead(){
   var d=new Date();
   var date=d.getFullYear()+"/"+pad2(d.getMonth()+1)+"/"+pad2(d.getDate())
     +" "+pad2(d.getHours())+":"+pad2(d.getMinutes());
-  var raw=currentView==="active"?searchInput.value.trim():"";
-  var tokens=raw.split(/\s+/).map(norm).filter(Boolean);
-  var shown=cards.filter(function(c){
-    return c.getAttribute("data-status")==="active"&&cardInCinema(c)
-      &&tokens.every(function(t){return c.getAttribute("data-search").indexOf(t)>-1});
+  var shown=acts.filter(function(x){
+    return x.status==="active"&&inCinema(x,currentCinema)&&inCat(x,currentCat);
   }).length;
-  return "列印日期："+date+"　·　進行中共 "+shown+" 則活動"
-    +(currentCinema!=="all"?"　·　影城："+cinemaLabel(currentCinema)+"（"+cinemaFull(currentCinema)+"）":"")
-    +(raw?"　·　搜尋「"+raw+"」的結果":"")
+  document.getElementById("print-meta").textContent=
+    "列印日期："+date+"　·　進行中共 "+shown+" 則活動"
+    +(currentCinema!=="all"?"　·　影城："+cinemaFull(currentCinema):"")
+    +(currentCat!=="all"?"　·　分類："+catLabel(currentCat):"")
     +"　·　以現場公告為準";
-}
-function updatePrintHead(){
-  document.getElementById("print-meta").textContent=printMetaText();
 }
 window.addEventListener("beforeprint",function(){
   if(currentView!=="active"){
     currentView="active";
-    tabBtns.forEach(function(b){b.setAttribute("aria-pressed",b.getAttribute("data-view")==="active"?"true":"false")});
-    applySearch();
+    applyFilters();
   }
   updatePrintHead();
 });
 
-/* 匯出 HTML（朱澤宏做法）：先選據點，匯出的單一 HTML 只含該據點進行中的活動，
-   頁首大字標據點與匯出日期；檔內含分類篩選（全部活動／海報・隨票贈／
-   特別場・套票／限定影城）與 A−／A＋ 字體調整，不放橫幅顏色圖例列。
-   海報縮圖內嵌、不用外部字型與圖片，放共享資料夾、售票電腦離線也能開，
-   現場用滑鼠點按鈕快速切換，不用打字搜尋。 */
+/* 匯出單據點 HTML：同一套版面，只含該據點進行中的活動，
+   頁首大字標據點與匯出日期，檔內有分類篩選、快速索引、A−／A＋，
+   不放顏色圖例、不用海報圖，單一檔案離線可開、滑鼠點按切換不用打字。 */
 var exportBtn=document.getElementById("export-btn");
 var exportBtnText=document.getElementById("export-btn-text");
 var exportMsg=document.getElementById("export-msg");
 var exportModal=document.getElementById("export-modal");
 var exportGrid=document.getElementById("export-grid");
 var exportCancel=document.getElementById("export-cancel");
-var exporting=false;
 function showExportMsg(text){
   exportMsg.textContent=text;
   exportMsg.classList.toggle("show",!!text);
@@ -1255,17 +1448,6 @@ function activeActsForCinema(id){
   return acts.filter(function(x){
     return x.status==="active"&&x.cinemas.indexOf(id)>-1;
   });
-}
-/* 分類：特別場・套票看贈品／時間／怎麼拿（不看可領票種，避免「不適用：特別場」誤判）；
-   其餘歸海報・隨票贈；限定影城 = 不是全台國賓都適用（可與前兩類重疊）。 */
-function actCategories(x){
-  var text=[x.gift].concat(x.facts.filter(function(f){
-    return f[0].indexOf("可領票種")===-1;
-  }).map(function(f){return f[1].replace(/<[^>]+>/g," ")})).join(" ");
-  var special=/特別場|套票|搶先場|應援場|倒數場|聖誕場|沉浸場|最終回歸場|紀念場|宴席場/.test(text);
-  var cats=[special?"special":"poster"];
-  if(x.cinemas.length<CINEMAS.length)cats.push("limited");
-  return cats;
 }
 function openExportPicker(){
   exportGrid.innerHTML=CINEMAS.map(function(c){
@@ -1284,168 +1466,51 @@ function closeExportPicker(){
 exportBtn.addEventListener("click",openExportPicker);
 exportCancel.addEventListener("click",closeExportPicker);
 exportModal.addEventListener("click",function(e){
-  if(e.target===exportModal&&!exporting)closeExportPicker();
+  if(e.target===exportModal)closeExportPicker();
 });
 document.addEventListener("keydown",function(e){
-  if(e.key==="Escape"&&!exportModal.hidden&&!exporting)closeExportPicker();
+  if(e.key==="Escape"&&!exportModal.hidden)closeExportPicker();
 });
 exportGrid.addEventListener("click",function(e){
   var btn=e.target.closest?e.target.closest("[data-export-cinema]"):null;
   if(btn)exportCinemaHtml(btn.getAttribute("data-export-cinema"));
 });
 
-/* 海報縮成寬 440px 的 JPEG 內嵌，檔案輕、離線看得到圖。 */
-function loadExportImage(src){
-  return new Promise(function(resolve){
-    var img=new Image();
-    img.onload=function(){resolve(img)};
-    img.onerror=function(){resolve(null)};
-    img.src=src;
-  });
-}
-function fetchImageDataUrl(src){
-  if(!window.fetch)return Promise.resolve(src);
-  return fetch(src).then(function(r){
-    if(!r.ok)throw new Error("image fetch failed");
-    return r.blob();
-  }).then(function(blob){
-    return new Promise(function(resolve,reject){
-      var reader=new FileReader();
-      reader.onload=function(){resolve(reader.result)};
-      reader.onerror=reject;
-      reader.readAsDataURL(blob);
-    });
-  }).catch(function(){return src});
-}
-function imageToDataUrl(src){
-  return loadExportImage(src).then(function(img){
-    if(!img||!img.naturalWidth)return fetchImageDataUrl(src);
-    try{
-      var scale=Math.min(1,440/img.naturalWidth);
-      var canvas=document.createElement("canvas");
-      canvas.width=Math.max(1,Math.round(img.naturalWidth*scale));
-      canvas.height=Math.max(1,Math.round(img.naturalHeight*scale));
-      var ctx=canvas.getContext("2d");
-      ctx.fillStyle="#ffffff";
-      ctx.fillRect(0,0,canvas.width,canvas.height);
-      ctx.drawImage(img,0,0,canvas.width,canvas.height);
-      return canvas.toDataURL("image/jpeg",0.84);
-    }catch(e){
-      return fetchImageDataUrl(src);
-    }
-  });
-}
-
-var EXPORT_CSS=[
-"*{box-sizing:border-box}",
-"html{font-size:17px}",
-"body{margin:0;background:#f4f1ea;color:#1b1a17;font-family:'Microsoft JhengHei','PingFang TC','Noto Sans TC',system-ui,sans-serif}",
-".wrap{max-width:980px;margin:0 auto;padding:1.25rem 1rem 3rem}",
-".site-head{background:#14213d;color:#fff;border-radius:1.1rem;padding:1.4rem 1.6rem;margin-bottom:1rem}",
-".head-kicker{margin:0;color:#f7c948;font-size:1rem;font-weight:900}",
-".site-head h1{margin:.25rem 0 0;font-size:2.9rem;font-weight:900;line-height:1.2}",
-".head-meta{margin:.6rem 0 0;font-size:1.05rem;font-weight:700;line-height:1.6}",
-".toolbar{position:sticky;top:.5rem;z-index:20;display:flex;flex-wrap:wrap;align-items:center;gap:.6rem;background:#fffdf8;border:1.5px solid #ddd3c0;border-radius:1rem;padding:.65rem;box-shadow:0 8px 24px rgba(27,26,23,.1)}",
-".cats{display:flex;flex-wrap:wrap;gap:.5rem;flex:1}",
-".cat-btn{cursor:pointer;font:inherit;font-size:1.05rem;font-weight:900;color:#1b1a17;background:#f7f2e7;border:2px solid #ddd3c0;border-radius:.8rem;padding:.55rem 1rem;min-height:3.25rem}",
-".cat-btn small{font-size:.85rem;font-weight:900;color:#6f6a5e;margin-left:.35rem}",
-".cat-btn:hover{border-color:#c8102e}",
-".cat-btn[aria-pressed='true']{color:#fff;background:#c8102e;border-color:#c8102e}",
-".cat-btn[aria-pressed='true'] small{color:rgba(255,255,255,.85)}",
-".fontctl{display:flex;align-items:center;gap:.4rem}",
-".fontctl button{cursor:pointer;font:inherit;font-size:1.15rem;font-weight:900;color:#1b1a17;background:#fffdf8;border:2px solid #ddd3c0;border-radius:.8rem;width:3.25rem;height:3.25rem}",
-".fontctl button:hover:not(:disabled){border-color:#c8102e;color:#c8102e}",
-".fontctl button:disabled{opacity:.35;cursor:default}",
-"#font-size{min-width:3.6rem;text-align:center;font-weight:900;color:#6f6a5e}",
-".showing{margin:.85rem .25rem .25rem;color:#6f6a5e;font-size:.95rem;font-weight:700}",
-".showing b{color:#c8102e}",
-".list{display:grid;gap:1rem;margin-top:.6rem}",
-".card{background:#fffdf8;border:1px solid #ddd3c0;border-radius:1.1rem;overflow:hidden;box-shadow:0 8px 24px rgba(27,26,23,.08)}",
-".tagbar{display:flex;align-items:center;justify-content:center;text-align:center;font-weight:900;font-size:1.1rem;line-height:1.3;padding:.7rem 1rem}",
-".tagbar.both{background:#f7c948;color:#2a1d00;border-bottom:2px solid #8a6400}",
-".tagbar.only{background:#c8102e;color:#fff}",
-".tagbar.dist{background:#14213d;color:#fff}",
-".card-body{padding:1rem}",
-".head{display:grid;grid-template-columns:11.5rem minmax(0,1fr);gap:1.25rem;align-items:start}",
-".poster img{width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:.75rem;display:block;background:#f7f2e7}",
-".content{min-width:0}",
-".topline{display:flex;align-items:center;justify-content:space-between;gap:.6rem}",
-".film{color:#6f6a5e;font-size:.85rem;font-weight:700}",
-".pub{color:#c8102e;font-weight:900;white-space:nowrap}",
-".now{font-size:.8rem;font-weight:900;color:#c8102e;border:1.5px solid #c8102e;border-radius:999px;padding:.1rem .55rem;white-space:nowrap}",
-".gift{font-size:1.65rem;font-weight:900;line-height:1.32;margin:.3rem 0 0}",
-".loc{margin-top:.75rem;background:#f7f2e7;border:1px solid #ddd3c0;border-radius:.75rem;padding:.75rem .9rem}",
-".loc-value{font-size:1.02rem;font-weight:700;line-height:1.55;margin-top:.45rem}",
-".loc-value strong{font-weight:900}",
-".warn{color:#c8102e;font-weight:900}",
-".places{display:grid;gap:.4rem;margin:.55rem 0 .1rem;padding:0;list-style:none}",
-".places li{border:1.5px solid #c8102e;border-radius:.6rem;background:#fffdf8;padding:.35rem .7rem;font-size:.95rem;font-weight:900;line-height:1.35}",
-".facts{margin:1rem 0 0;padding:0;list-style:none;border-top:1px solid #ddd3c0}",
-".facts li{display:grid;grid-template-columns:7.75rem minmax(0,1fr);gap:.75rem;padding:.6rem 0;border-bottom:1px solid #ddd3c0;align-items:start}",
-".fact-label{display:inline-flex;align-items:center;justify-content:center;background:#f7f2e7;border:1px solid #ddd3c0;border-radius:999px;padding:.25rem .45rem;font-size:.85rem;font-weight:900;white-space:nowrap}",
-".fact-value{font-size:1.02rem;font-weight:600;line-height:1.55;padding-top:.1rem}",
-".fact-value strong{font-weight:900}",
-".facts li.ticket-row .fact-label{background:#c8102e;border-color:#c8102e;color:#fff}",
-".facts li.ticket-row .fact-value{padding-top:0}",
-".ticket-split{border:1.5px solid #ddd3c0;border-radius:.75rem;overflow:hidden}",
-".ticket-half{display:flex;gap:.6rem;align-items:baseline;padding:.55rem .75rem}",
-".ticket-half.ok{background:#e7f3ea}",
-".ticket-half.no{background:#fdecea}",
-".ticket-half.when{background:#fff3d1}",
-".ticket-half+.ticket-half{border-top:1.5px solid #ddd3c0}",
-".ticket-head{flex:none;min-width:4.75rem;font-size:.88rem;font-weight:900;white-space:nowrap}",
-".ticket-half.ok .ticket-head{color:#146c2e}",
-".ticket-half.no .ticket-head{color:#b30d28}",
-".ticket-half.when .ticket-head{color:#8a5a00}",
-".ticket-text{font-weight:700}",
-".links{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.9rem}",
-".origin{display:inline-flex;align-items:center;gap:.4rem;text-decoration:none;color:#1b1a17;font-weight:900;font-size:.95rem;border:1.5px solid #ddd3c0;border-radius:.7rem;padding:.55rem .9rem;min-height:2.75rem;background:#fffdf8}",
-".origin:hover{border-color:#c8102e;color:#c8102e}",
-".origin small{color:#6f6a5e;font-weight:500;font-size:.82rem}",
-".empty{text-align:center;background:#fffdf8;border:1.5px dashed #ddd3c0;border-radius:1rem;padding:2.2rem 1.2rem;color:#6f6a5e;margin-top:.6rem}",
-".empty b{display:block;color:#1b1a17;font-size:1.15rem;margin-bottom:.4rem}",
-".foot{margin-top:1.6rem;color:#6f6a5e;font-size:.85rem;line-height:1.8;border-top:1px solid #ddd3c0;padding-top:1rem}",
-"@media(max-width:640px){",
-"  .wrap{padding:.8rem .7rem 2.5rem}",
-"  .site-head{padding:1.1rem 1.1rem}",
-"  .site-head h1{font-size:2.1rem}",
-"  .cats{flex-basis:100%}",
-"  .cat-btn{flex:1 1 42%}",
-"  .fontctl{margin-left:auto}",
-"  .head{grid-template-columns:7.5rem minmax(0,1fr);gap:.9rem}",
-"  .gift{font-size:1.3rem}",
-"  .facts li{grid-template-columns:6.75rem minmax(0,1fr);gap:.55rem}",
-"  .facts li.ticket-row{grid-template-columns:minmax(0,1fr);gap:.5rem}",
-"  .facts li.ticket-row .fact-label{justify-self:start;padding:.25rem .9rem}",
-"}",
-"@media print{",
-"  .toolbar,.links,.showing{display:none!important}",
-"  body{background:#fff}",
-"  .wrap{max-width:none;padding:0}",
-"  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}",
-"  .card{box-shadow:none;break-inside:avoid;page-break-inside:avoid}",
-"}"
-].join("\n");
-
 var EXPORT_JS=[
 "(function(){",
 "  var btns=Array.prototype.slice.call(document.querySelectorAll('.cat-btn'));",
 "  var cards=Array.prototype.slice.call(document.querySelectorAll('#list .card'));",
-"  var showing=document.getElementById('showing');",
+"  var items=Array.prototype.slice.call(document.querySelectorAll('.index-item'));",
+"  var available=document.getElementById('available');",
+"  var indexCount=document.getElementById('index-count');",
 "  var empty=document.getElementById('empty');",
-"  function setCat(cat,label){",
+"  function inCat(el,cat){return cat==='all'||(' '+el.getAttribute('data-cats')+' ').indexOf(' '+cat+' ')>-1}",
+"  function setCat(cat){",
 "    var shown=0;",
 "    cards.forEach(function(card){",
-"      var hit=cat==='all'||(' '+card.getAttribute('data-cats')+' ').indexOf(' '+cat+' ')>-1;",
+"      var hit=inCat(card,cat);",
 "      card.style.display=hit?'':'none';",
 "      if(hit)shown++;",
 "    });",
+"    items.forEach(function(item){item.style.display=inCat(item,cat)?'':'none'});",
 "    btns.forEach(function(b){b.setAttribute('aria-pressed',b.getAttribute('data-cat')===cat?'true':'false')});",
-"    showing.innerHTML='目前顯示「'+label+'」<b>'+shown+'</b> 則';",
+"    available.innerHTML='目前可用 <b>'+shown+'</b> 則';",
+"    indexCount.textContent=shown+' 則';",
 "    empty.hidden=shown!==0;",
+"    empty.classList.toggle('show',shown===0);",
 "  }",
 "  btns.forEach(function(b){",
-"    b.addEventListener('click',function(){setCat(b.getAttribute('data-cat'),b.getAttribute('data-label'))});",
+"    b.addEventListener('click',function(){setCat(b.getAttribute('data-cat'))});",
+"  });",
+"  document.getElementById('index-list').addEventListener('click',function(e){",
+"    var btn=e.target.closest?e.target.closest('[data-target]'):null;",
+"    if(!btn)return;",
+"    var card=document.getElementById(btn.getAttribute('data-target'));",
+"    if(!card)return;",
+"    items.forEach(function(b){b.classList.toggle('current',b===btn)});",
+"    card.scrollIntoView({behavior:'instant',block:'start'});",
+"    card.classList.add('flash');",
+"    setTimeout(function(){card.classList.remove('flash')},1600);",
 "  });",
 "  var scales=[0.85,0.925,1,1.1,1.2,1.35];",
 "  var labels=['85%','92%','100%','110%','120%','135%'];",
@@ -1454,7 +1519,7 @@ var EXPORT_JS=[
 "  var inc=document.getElementById('font-inc');",
 "  var sizeLabel=document.getElementById('font-size');",
 "  function applyFont(){",
-"    document.documentElement.style.fontSize=(17*scales[idx])+'px';",
+"    document.documentElement.style.fontSize=(16*scales[idx])+'px';",
 "    sizeLabel.textContent=labels[idx];",
 "    dec.disabled=idx===0;",
 "    inc.disabled=idx===scales.length-1;",
@@ -1462,84 +1527,70 @@ var EXPORT_JS=[
 "  dec.addEventListener('click',function(){if(idx>0){idx--;applyFont()}});",
 "  inc.addEventListener('click',function(){if(idx<scales.length-1){idx++;applyFont()}});",
 "  applyFont();",
-"  setCat('all','全部活動');",
+"  setCat('all');",
 "})();"
 ].join("\n");
 
-function buildExportHtml(cinemaId,list,images){
+function buildExportHtml(cinemaId,list){
   var d=new Date();
   var weekdays=["日","一","二","三","四","五","六"];
   var dateStr=d.getFullYear()+"/"+pad2(d.getMonth()+1)+"/"+pad2(d.getDate())
     +"（"+weekdays[d.getDay()]+"）"+pad2(d.getHours())+":"+pad2(d.getMinutes());
   var full=cinemaFull(cinemaId);
-  var catsList=list.map(actCategories);
   function countCat(cat){
-    return catsList.filter(function(c){return c.indexOf(cat)>-1}).length;
+    return list.filter(function(x){return inCat(x,cat)}).length;
   }
-  var catButtons=[
-    ["all","全部活動",list.length],
-    ["poster","海報・隨票贈",countCat("poster")],
-    ["special","特別場・套票",countCat("special")],
-    ["limited","限定影城",countCat("limited")]
-  ].map(function(c){
-    return '<button class="cat-btn" type="button" data-cat="'+c[0]+'" data-label="'+c[1]
-      +'" aria-pressed="'+(c[0]==="all")+'">'+c[1]+'<small>'+c[2]+' 則</small></button>';
+  var catButtons=CATS.map(function(c){
+    return '<button class="cat-btn" type="button" data-cat="'+c.id
+      +'" aria-pressed="'+(c.id==="all")+'">'+esc(c.label)
+      +'<small>'+countCat(c.id)+' 則</small></button>';
   }).join("");
-  var cardsHtml=list.map(function(x,i){
-    return '<article class="card" data-cats="'+catsList[i].join(" ")+'">'
-      +'<div class="tagbar '+x.kind+'">'+esc(x.tag)+'</div>'
-      +'<div class="card-body">'
-        +'<div class="head">'
-          +'<div class="poster"><img src="'+images[x.img]+'" alt="'+esc(x.alt)+'"></div>'
-          +'<div class="content">'
-            +'<div class="topline"><div class="film">《'+esc(x.film)+'》 <span class="pub">'+pubLabel(x)+'</span></div>'
-            +(x.now?'<span class="now">進行中</span>':'')+'</div>'
-            +'<h2 class="gift">'+esc(x.gift)+'</h2>'
-            +locationHtml(x)
-          +'</div>'
-        +'</div>'
-        +factsHtml(x)+linksHtml(x)
-      +'</div></article>';
-  }).join("\n");
+  var indexHtml=list.map(function(x,i){return indexItemHtml(x,"card-"+i)}).join("");
+  var cardsHtml=list.map(function(x,i){return cardHtml(x,"card-"+i)}).join("\n");
+  /* 直接沿用本頁樣式，匯出檔與正式站同一套版面；字型走系統字，離線可開。 */
+  var css=document.querySelector("style").textContent;
   return '<!doctype html>\n<html lang="zh-Hant">\n<head>\n<meta charset="utf-8">\n'
     +'<meta name="viewport" content="width=device-width, initial-scale=1">\n'
+    +'<meta name="color-scheme" content="light">\n'
     +'<title>'+esc(full)+'｜活動贈品（'+dateStr+' 匯出）</title>\n'
-    +'<style>\n'+EXPORT_CSS+'\n</style>\n</head>\n<body>\n<main class="wrap">\n'
-    +'<header class="site-head">'
-    +'<p class="head-kicker">國賓影城 · 活動贈品海報統整</p>'
+    +'<style>'+css+'</style>\n</head>\n<body>\n<main class="wrap">\n'
+    +'<header class="site-head"><div>'
+    +'<p class="head-kicker">國賓影城 · 現場活動彙整</p>'
     +'<h1>'+esc(full)+'</h1>'
-    +'<p class="head-meta">匯出日期：'+dateStr+'　·　進行中 '+list.length+' 則　·　只含本據點活動</p>'
-    +'</header>\n'
-    +'<div class="toolbar">'
-    +'<div class="cats" role="group" aria-label="活動分類">'+catButtons+'</div>'
+    +'<p class="head-meta">匯出日期：'+dateStr+' · 進行中 '+list.length+' 則 · 只含本據點活動</p>'
+    +'</div><div class="head-controls">'
     +'<div class="fontctl" role="group" aria-label="字體大小">'
     +'<button id="font-dec" type="button" aria-label="縮小字體">A−</button>'
     +'<span id="font-size">100%</span>'
     +'<button id="font-inc" type="button" aria-label="放大字體">A＋</button>'
-    +'</div></div>\n'
-    +'<p class="showing" id="showing" aria-live="polite"></p>\n'
-    +'<section class="list" id="list" aria-label="活動清單">\n'+cardsHtml+'\n</section>\n'
-    +'<div class="empty" id="empty" hidden><b>這個分類目前沒有活動</b>點上面其他分類看。</div>\n'
-    +'<p class="foot">'+esc(full)+' 活動贈品，匯出日期 '+dateStr+'。活動時間、場次與贈品數量以現場公告為準；原文連結需連網才能開啟。</p>\n'
+    +'</div></div></header>\n'
+    +'<div class="usage-bar" aria-label="現場用法"><b>現場用法</b>'
+    +'<span class="step"><span class="num">1</span>點分類</span>'
+    +'<span class="step"><span class="num">2</span>點快速索引跳到活動</span>'
+    +'<span class="step"><span class="num">3</span>客人問贈品，看卡片的「怎麼拿／限制」</span>'
+    +'</div>\n'
+    +'<section class="filter-card" aria-label="依分類看">'
+    +'<div class="filter-head"><h2>依分類看</h2><span>只含'+esc(full)+'進行中的活動</span></div>'
+    +'<div class="filter-row" style="margin-top:0;padding-top:0;border-top:0">'
+    +'<div class="cat-pills" role="group" aria-label="活動分類">'+catButtons+'</div></div>'
+    +'<div class="filter-foot"><p class="available" id="available" aria-live="polite"></p></div>'
+    +'</section>\n'
+    +'<div class="main-grid">'
+    +'<aside class="index-panel" aria-label="快速索引">'
+    +'<div class="index-head"><h2>快速索引</h2><span id="index-count"></span></div>'
+    +'<div class="index-list" id="index-list">'+indexHtml+'</div></aside>'
+    +'<div><section id="list" class="list" aria-label="活動清單">\n'+cardsHtml+'\n</section>'
+    +'<div class="empty" id="empty" hidden><b>這個分類目前沒有活動</b><p>點上面其他分類看。</p></div></div>'
+    +'</div>\n'
+    +'<p class="foot">'+esc(full)+' 活動贈品，匯出日期 '+dateStr+'。場次與贈品數量以現場公告為準；原文連結需連網才能開啟。</p>\n'
     +'</main>\n<script>\n'+EXPORT_JS+'\n<\/script>\n</body>\n</html>\n';
 }
 
 function exportCinemaHtml(cinemaId){
-  if(exporting)return;
   var list=activeActsForCinema(cinemaId);
   if(!list.length){showExportMsg("這家據點目前沒有進行中的活動。");return}
-  exporting=true;
-  exportBtn.disabled=true;
-  exportBtnText.textContent="匯出中…";
-  exportCancel.disabled=true;
-  Array.prototype.forEach.call(exportGrid.querySelectorAll(".export-cinema"),function(b){b.disabled=true});
-  showExportMsg("");
-  var srcs=[];
-  list.forEach(function(x){if(srcs.indexOf(x.img)===-1)srcs.push(x.img)});
-  Promise.all(srcs.map(imageToDataUrl)).then(function(dataUrls){
-    var images={};
-    srcs.forEach(function(src,i){images[src]=dataUrls[i]});
-    var html=buildExportHtml(cinemaId,list,images);
+  try{
+    var html=buildExportHtml(cinemaId,list);
     var d=new Date();
     var a=document.createElement("a");
     a.href=URL.createObjectURL(new Blob([html],{type:"text/html;charset=utf-8"}));
@@ -1551,17 +1602,11 @@ function exportCinemaHtml(cinemaId){
     setTimeout(function(){URL.revokeObjectURL(a.href)},4000);
     exportModal.hidden=true;
     showExportMsg("已匯出「"+cinemaFull(cinemaId)+"」HTML（進行中 "+list.length+" 則），可放共享資料夾離線開啟。");
-  }).catch(function(){
+  }catch(e){
     showExportMsg("匯出失敗，請再試一次。");
-  }).then(function(){
-    exporting=false;
-    exportBtn.disabled=false;
-    exportBtnText.textContent="匯出 HTML";
-    exportCancel.disabled=false;
-    Array.prototype.forEach.call(exportGrid.querySelectorAll(".export-cinema"),function(b){b.disabled=false});
-  });
+  }
 }
-applySearch();
+applyFilters();
 </script>
 </body>
 </html>
