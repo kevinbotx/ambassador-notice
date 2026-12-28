@@ -186,18 +186,50 @@ a{color:inherit}
 
 .search-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:4px}
 .search-foot .search-meta{margin-top:0}
-.print-btn{
+.export-btn{
   flex:none;display:inline-flex;align-items:center;gap:7px;cursor:pointer;
   font:inherit;font-size:15px;font-weight:900;color:#fff;
   background:var(--red);border:0;border-radius:11px;
   padding:9px 16px;min-height:44px;white-space:nowrap
 }
-.print-btn:hover{filter:brightness(1.08)}
-.print-btn:disabled{opacity:.6;cursor:wait}
-.print-btn svg{width:19px;height:19px;display:block}
+.export-btn:hover{filter:brightness(1.08)}
+.export-btn:disabled{opacity:.6;cursor:wait}
+.export-btn svg{width:19px;height:19px;display:block}
 .print-head{display:none}
-.pdf-msg{display:none;margin:8px 2px 0 32px;font-size:13.5px;font-weight:700;color:var(--accent)}
-.pdf-msg.show{display:block}
+.export-msg{display:none;margin:8px 2px 0 32px;font-size:13.5px;font-weight:700;color:var(--accent)}
+.export-msg.show{display:block}
+
+/* 匯出 HTML：先選據點 */
+.export-modal{
+  position:fixed;inset:0;z-index:60;display:grid;place-items:center;
+  background:rgba(20,19,16,.55);padding:16px
+}
+.export-modal[hidden]{display:none}
+.export-dialog{
+  width:min(640px,100%);max-height:calc(100dvh - 32px);overflow:auto;
+  background:var(--panel);color:var(--ink);border:1.5px solid var(--line);
+  border-radius:18px;padding:20px;box-shadow:var(--shadow)
+}
+.export-dialog h2{margin:0;font-size:23px;font-weight:900;line-height:1.3}
+.export-dialog .export-sub{margin:6px 0 16px;color:var(--muted);font-size:14.5px;font-weight:700;line-height:1.6}
+.export-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.export-cinema{
+  cursor:pointer;font:inherit;color:var(--ink);text-align:left;
+  background:var(--fact);border:2px solid var(--line);border-radius:14px;
+  padding:13px 14px;min-height:76px;display:flex;flex-direction:column;justify-content:center;gap:2px
+}
+.export-cinema b{font-size:21px;font-weight:900;line-height:1.2}
+.export-cinema span{font-size:12.5px;font-weight:700;color:var(--muted);line-height:1.35}
+.export-cinema small{font-size:13px;font-weight:900;color:var(--accent)}
+.export-cinema:hover,.export-cinema:focus-visible{border-color:var(--accent);outline:none}
+.export-cinema.preselected{border-color:var(--accent)}
+.export-cinema:disabled{opacity:.55;cursor:wait}
+.export-cancel{
+  cursor:pointer;font:inherit;font-size:15px;font-weight:900;color:var(--ink);
+  background:transparent;border:1.5px solid var(--line);border-radius:11px;
+  padding:10px 18px;min-height:44px;margin-top:16px
+}
+.export-cancel:hover{border-color:var(--accent);color:var(--accent)}
 
 
 @media(max-width:640px){
@@ -206,7 +238,9 @@ a{color:inherit}
   #search{font-size:16px}
   .search-meta{margin-left:2px}
   .search-foot{flex-wrap:wrap}
-  .print-btn{font-size:14px;padding:8px 13px;margin-left:auto}
+  .export-btn{font-size:14px;padding:8px 13px;margin-left:auto}
+  .export-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .export-dialog{padding:16px}
   .list{gap:13px}
   .card{border-radius:16px}
   .tagbar{font-size:16.5px;padding:10px 12px}
@@ -236,7 +270,7 @@ a{color:inherit}
   .fact-value{font-size:15px}
 }
 
-/* 列印 / 匯出 PDF：A4 專用版面，上班前印出來看 */
+/* 瀏覽器列印（Ctrl+P）：A4 專用版面。正式匯出走「匯出 HTML」。 */
 @media print{
   @page{size:A4;margin:11mm 10mm}
   :root{
@@ -249,7 +283,7 @@ a{color:inherit}
   *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   body{background:#fff;padding-bottom:0}
   .wrap{max-width:none;margin:0;padding:0}
-  .searchbar,.cinema-filter,.empty,.links,.overview,.tabs,.nonamb{display:none!important}
+  .searchbar,.cinema-filter,.empty,.links,.overview,.tabs,.nonamb,.export-modal{display:none!important}
   .print-head{display:block;margin:0 0 10px;padding-bottom:8px;border-bottom:2.5px solid var(--ink)}
   .print-head h1{font-size:23px;font-weight:900;margin:0;line-height:1.25}
   .print-head p{margin:4px 0 0;color:var(--muted);font-size:13.5px;font-weight:700}
@@ -286,12 +320,21 @@ a{color:inherit}
     </div>
     <div class="search-foot">
       <p class="search-meta" id="search-meta" aria-live="polite"></p>
-      <button class="print-btn" id="print-btn" type="button">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"></path><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
-        <span id="print-btn-text">匯出 PDF</span>
+      <button class="export-btn" id="export-btn" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"></path><path d="m7 10 5 5 5-5"></path><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"></path></svg>
+        <span id="export-btn-text">匯出 HTML</span>
       </button>
     </div>
-    <p class="pdf-msg" id="pdf-msg" aria-live="polite"></p>
+    <p class="export-msg" id="export-msg" aria-live="polite"></p>
+  </div>
+
+  <div class="export-modal" id="export-modal" hidden>
+    <div class="export-dialog" role="dialog" aria-modal="true" aria-labelledby="export-title">
+      <h2 id="export-title">匯出 HTML：先選據點</h2>
+      <p class="export-sub">點一家據點就匯出該據點的檔案，只含這家進行中的活動，頁首會大字標據點與匯出日期。單一 HTML 檔可放共享資料夾，售票電腦離線也能開。</p>
+      <div class="export-grid" id="export-grid" role="group" aria-label="選擇要匯出的據點"></div>
+      <button class="export-cancel" id="export-cancel" type="button">取消</button>
+    </div>
   </div>
 
   <section class="cinema-filter" aria-label="依影城篩選">
@@ -1134,14 +1177,6 @@ function applySearch(){
   searchMeta.innerHTML=(raw||currentCinema!=="all")
     ? cinemaPart+(raw?"「"+esc(raw)+"」":"")+viewLabel+"找到 <b>"+shown+"</b> 則活動"
     : viewLabel+" <b>"+viewTotal+"</b> 則活動，輸入關鍵字即時篩選";
-  /* PDF 只印進行中主區 */
-  var pdfCount=cards.filter(function(c){
-    return c.getAttribute("data-status")==="active"&&cardInCinema(c)
-      &&(currentView!=="active"||tokens.every(function(t){return c.getAttribute("data-search").indexOf(t)>-1}));
-  }).length;
-  document.getElementById("print-btn-text").textContent=
-    currentView==="active"&&(raw||currentCinema!=="all")
-      ? "匯出目前結果 PDF（"+pdfCount+" 則）" : "匯出 PDF（進行中 "+pdfCount+" 則）";
   document.getElementById("tab-active-count").textContent=countBy("active")+" 則";
   document.getElementById("tab-archived-count").textContent="結束後保留 1 週 · "+countBy("archived")+" 則";
 }
@@ -1171,9 +1206,7 @@ document.getElementById("empty-clear").addEventListener("click",function(){
   clearSearch();
 });
 
-/* 匯出 PDF：在頁面內把目前顯示的卡片組裝成 A4 版面，產生 PDF 檔下載，
-   上班前印出來看。搜尋篩選後只匯出目前顯示的卡片。
-   另外 @media print 版面保留給瀏覽器列印（Ctrl+P）使用。 */
+/* 瀏覽器列印（Ctrl+P）的頁首資訊；正式匯出走下方「匯出 HTML」。 */
 function pad2(n){return (n<10?"0":"")+n}
 function printMetaText(){
   var d=new Date();
@@ -1202,305 +1235,67 @@ window.addEventListener("beforeprint",function(){
   updatePrintHead();
 });
 
-var printBtn=document.getElementById("print-btn");
-var pdfMsg=document.getElementById("pdf-msg");
-function showPdfMsg(text){
-  pdfMsg.textContent=text;
-  pdfMsg.classList.toggle("show",!!text);
+/* 匯出 HTML（朱澤宏做法）：先選據點，匯出的單一 HTML 只含該據點進行中的活動，
+   頁首大字標據點與匯出日期；檔內含分類篩選（全部活動／海報・隨票贈／
+   特別場・套票／限定影城）與 A−／A＋ 字體調整，不放橫幅顏色圖例列。
+   海報縮圖內嵌、不用外部字型與圖片，放共享資料夾、售票電腦離線也能開，
+   現場用滑鼠點按鈕快速切換，不用打字搜尋。 */
+var exportBtn=document.getElementById("export-btn");
+var exportBtnText=document.getElementById("export-btn-text");
+var exportMsg=document.getElementById("export-msg");
+var exportModal=document.getElementById("export-modal");
+var exportGrid=document.getElementById("export-grid");
+var exportCancel=document.getElementById("export-cancel");
+var exporting=false;
+function showExportMsg(text){
+  exportMsg.textContent=text;
+  exportMsg.classList.toggle("show",!!text);
 }
-
-/* PDF 產生器：把卡片畫到 canvas（A4、150dpi），再組裝成 PDF 檔下載。
-   普通 JavaScript，不靠外部函式庫。 */
-var PDF_W=1240,PDF_H=1754,PDF_M=64,PDF_CW=PDF_W-PDF_M*2;
-var INK="#141310",MUTED="#55504a",LINE="#cfc8b8",FACT="#f7f2e7",ACCENT="#b30d28";
-function pdfFont(size,weight){return (weight||400)+" "+size+"px 'Noto Sans TC',sans-serif"}
-function rr(ctx,x,y,w,h,r){
-  ctx.beginPath();
-  ctx.moveTo(x+r,y);
-  ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);
-  ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);
-  ctx.closePath();
-}
-/* 把含 <strong>/<span class="warn"> 的重點文字拆成帶樣式的字元 */
-function segmentsOf(html){
-  var div=document.createElement("div");
-  div.innerHTML=html;
-  var segs=[];
-  (function walk(node,bold,warn){
-    Array.prototype.forEach.call(node.childNodes,function(n){
-      if(n.nodeType===3){segs.push({text:n.textContent,bold:bold,warn:warn})}
-      else if(n.tagName==="BR"){segs.push({text:"\n",bold:bold,warn:warn})}
-      else{walk(n,bold||n.tagName==="STRONG",warn||(n.className||"").indexOf("warn")>-1)}
-    });
-  })(div,false,false);
-  return segs;
-}
-var charWidthCache={};
-function charWidth(ctx,ch,size,weight){
-  var key=size+"|"+weight+"|"+ch;
-  if(!(key in charWidthCache)){
-    ctx.font=pdfFont(size,weight);
-    charWidthCache[key]=ctx.measureText(ch).width;
-  }
-  return charWidthCache[key];
-}
-/* 依寬度斷行，回傳每行字元陣列（字元帶 bold/warn 樣式） */
-function wrapSegs(ctx,segs,maxW,size,baseWeight){
-  var lines=[],line=[],lineW=0;
-  segs.forEach(function(seg){
-    seg.text.split("").forEach(function(ch){
-      if(ch==="\n"){lines.push(line);line=[];lineW=0;return}
-      var weight=seg.bold||seg.warn?900:baseWeight;
-      var w=charWidth(ctx,ch,size,weight);
-      if(lineW+w>maxW&&line.length){lines.push(line);line=[];lineW=0}
-      if(ch===" "&&!line.length)return;
-      line.push({ch:ch,w:w,weight:weight,warn:seg.warn});
-      lineW+=w;
-    });
-  });
-  if(line.length)lines.push(line);
-  return lines.length?lines:[[]];
-}
-function drawLine(ctx,line,x,baseline,size){
-  var cx=x;
-  line.forEach(function(c){
-    ctx.font=pdfFont(size,c.weight);
-    ctx.fillStyle=c.warn?ACCENT:INK;
-    ctx.fillText(c.ch,cx,baseline);
-    cx+=c.w;
+function activeActsForCinema(id){
+  return acts.filter(function(x){
+    return x.status==="active"&&x.cinemas.indexOf(id)>-1;
   });
 }
-function drawPill(ctx,text,x,y,h,fill,stroke,textColor,size){
-  ctx.font=pdfFont(size,900);
-  var w=ctx.measureText(text).width+34;
-  rr(ctx,x,y,w,h,h/2);
-  ctx.fillStyle=fill;ctx.fill();
-  ctx.strokeStyle=stroke;ctx.lineWidth=2;ctx.stroke();
-  ctx.fillStyle=textColor;ctx.textAlign="center";ctx.textBaseline="middle";
-  ctx.fillText(text,x+w/2,y+h/2+2);
-  ctx.textAlign="left";ctx.textBaseline="alphabetic";
-  return w;
+/* 分類：特別場・套票看贈品／時間／怎麼拿（不看可領票種，避免「不適用：特別場」誤判）；
+   其餘歸海報・隨票贈；限定影城 = 不是全台國賓都適用（可與前兩類重疊）。 */
+function actCategories(x){
+  var text=[x.gift].concat(x.facts.filter(function(f){
+    return f[0].indexOf("可領票種")===-1;
+  }).map(function(f){return f[1].replace(/<[^>]+>/g," ")})).join(" ");
+  var special=/特別場|套票|搶先場|應援場|倒數場|聖誕場|沉浸場|最終回歸場|紀念場|宴席場/.test(text);
+  var cats=[special?"special":"poster"];
+  if(x.cinemas.length<CINEMAS.length)cats.push("limited");
+  return cats;
 }
-
-function layoutCard(ctx,x,img){
-  var pad=30,tagH=58,posterW=236,posterH=354;
-  var contentW=PDF_CW-pad*2-posterW-34;
-  var loc=null;
-  var rest=x.facts.filter(function(f){
-    if(f[0].indexOf("地點")>-1){loc=f;return false}
-    return true;
-  });
-  var giftLines=wrapSegs(ctx,[{text:x.gift,bold:true}],contentW,44,900);
-  var locLines=loc?wrapSegs(ctx,segmentsOf(loc[1]),contentW-36,29,600):[];
-  var places=x.places||[];
-  var locH=loc?18+40+10+locLines.length*42+(places.length?places.length*48+6:0)+16:0;
-  var headH=Math.max(posterH,36+giftLines.length*58+16+locH);
-  var factRows=rest.map(function(f){
-    if(f[0].indexOf("可領票種")>-1){
-      /* PDF 也上下切：上適用、中不適用、下領取時間 */
-      var t=splitTicket(f[1]),boxW=PDF_CW-pad*2-244,textW=boxW-196;
-      var topLines=t.top?wrapSegs(ctx,segmentsOf(t.top),textW,29,700):null;
-      var bottomLines=t.bottom?wrapSegs(ctx,segmentsOf(t.bottom),textW,29,700):null;
-      var whenLines=t.when?wrapSegs(ctx,segmentsOf(t.when),textW,29,700):null;
-      var topH=topLines?Math.max(62,topLines.length*42+26):0;
-      var bottomH=bottomLines?Math.max(62,bottomLines.length*42+26):0;
-      var whenH=whenLines?Math.max(62,whenLines.length*42+26):0;
-      return {label:f[0],ticket:{boxW:boxW,topLines:topLines,bottomLines:bottomLines,whenLines:whenLines,topH:topH,bottomH:bottomH,whenH:whenH},
-        h:topH+bottomH+whenH+26};
-    }
-    var lines=wrapSegs(ctx,segmentsOf(f[1]),PDF_CW-pad*2-244,29,600);
-    return {label:f[0],lines:lines,h:Math.max(46,lines.length*42)+26};
-  });
-  var factsH=factRows.reduce(function(s,r){return s+r.h},0);
-  var height=tagH+pad+headH+20+factsH+pad-12;
-
-  function draw(ctx,top){
-    var left=PDF_M;
-    var tagColors={
-      both:{bg:"#f7c948",fg:"#2a1d00"},
-      only:{bg:"#c8102e",fg:"#ffffff"},
-      dist:{bg:"#14213d",fg:"#ffffff"}
-    }[x.kind];
-    ctx.save();
-    rr(ctx,left,top,PDF_CW,height,22);ctx.clip();
-    ctx.fillStyle="#ffffff";ctx.fillRect(left,top,PDF_CW,height);
-    ctx.fillStyle=tagColors.bg;ctx.fillRect(left,top,PDF_CW,tagH);
-    ctx.fillStyle=tagColors.fg;
-    ctx.font=pdfFont(31,900);ctx.textAlign="center";ctx.textBaseline="middle";
-    ctx.fillText(x.tag,left+PDF_CW/2,top+tagH/2+2);
-    ctx.textAlign="left";ctx.textBaseline="alphabetic";
-
-    var bodyY=top+tagH+pad;
-    /* 海報 */
-    ctx.save();
-    rr(ctx,left+pad,bodyY,posterW,posterH,16);ctx.clip();
-    ctx.fillStyle=FACT;ctx.fillRect(left+pad,bodyY,posterW,posterH);
-    if(img){
-      var scale=Math.max(posterW/img.naturalWidth,posterH/img.naturalHeight);
-      var dw=img.naturalWidth*scale,dh=img.naturalHeight*scale;
-      ctx.drawImage(img,left+pad+(posterW-dw)/2,bodyY+(posterH-dh)/2,dw,dh);
-    }
-    ctx.restore();
-
-    var cx=left+pad+posterW+34;
-    ctx.fillStyle=MUTED;ctx.font=pdfFont(26,700);
-    ctx.fillText("《"+x.film+"》 ",cx,bodyY+28);
-    var filmW=ctx.measureText("《"+x.film+"》 ").width;
-    ctx.fillStyle=ACCENT;ctx.font=pdfFont(26,900);
-    ctx.fillText(pubLabel(x),cx+filmW,bodyY+28);
-    if(x.now){
-      ctx.font=pdfFont(24,900);
-      var pillW=ctx.measureText("進行中").width+34;
-      drawPill(ctx,"進行中",left+PDF_CW-pad-pillW,bodyY-4,40,"#ffffff",ACCENT,ACCENT,24);
-    }
-    var gy=bodyY+36;
-    giftLines.forEach(function(line,i){drawLine(ctx,line,cx,gy+46+i*58,44)});
-    gy+=giftLines.length*58+16;
-    if(loc){
-      rr(ctx,cx,gy,contentW,locH,16);
-      ctx.fillStyle=FACT;ctx.fill();
-      ctx.strokeStyle=LINE;ctx.lineWidth=2;ctx.stroke();
-      drawPill(ctx,loc[0],cx+18,gy+16,40,"#ffffff",LINE,INK,25);
-      var ly=gy+16+40+10;
-      locLines.forEach(function(line,i){drawLine(ctx,line,cx+18,ly+32+i*42,29)});
-      ly+=locLines.length*42+6;
-      places.forEach(function(p){
-        rr(ctx,cx+18,ly,contentW-36,42,12);
-        ctx.fillStyle="#ffffff";ctx.fill();
-        ctx.strokeStyle="#c8102e";ctx.lineWidth=2.5;ctx.stroke();
-        ctx.fillStyle=INK;ctx.font=pdfFont(27,900);
-        ctx.fillText("📍 "+p,cx+34,ly+31);
-        ly+=48;
-      });
-    }
-
-    var fy=bodyY+headH+20;
-    ctx.strokeStyle=LINE;ctx.lineWidth=2;
-    ctx.beginPath();ctx.moveTo(left+pad,fy);ctx.lineTo(left+PDF_CW-pad,fy);ctx.stroke();
-    factRows.forEach(function(row){
-      if(row.ticket){
-        drawPill(ctx,row.label,left+pad,fy+14,44,"#c8102e","#c8102e","#ffffff",25);
-        var tk=row.ticket,boxX=left+pad+244,boxY=fy+13,boxH=tk.topH+tk.bottomH+tk.whenH;
-        ctx.save();
-        rr(ctx,boxX,boxY,tk.boxW,boxH,14);ctx.clip();
-        if(tk.topLines){ctx.fillStyle="#e7f3ea";ctx.fillRect(boxX,boxY,tk.boxW,tk.topH)}
-        if(tk.bottomLines){ctx.fillStyle="#fdecea";ctx.fillRect(boxX,boxY+tk.topH,tk.boxW,tk.bottomH)}
-        if(tk.whenLines){ctx.fillStyle="#fff3d1";ctx.fillRect(boxX,boxY+tk.topH+tk.bottomH,tk.boxW,tk.whenH)}
-        ctx.strokeStyle=LINE;ctx.lineWidth=2;
-        [tk.topH,tk.topH+tk.bottomH].forEach(function(off){
-          if(off>0&&off<boxH){
-            ctx.beginPath();ctx.moveTo(boxX,boxY+off);ctx.lineTo(boxX+tk.boxW,boxY+off);ctx.stroke();
-          }
-        });
-        ctx.restore();
-        rr(ctx,boxX,boxY,tk.boxW,boxH,14);
-        ctx.strokeStyle=LINE;ctx.lineWidth=2.5;ctx.stroke();
-        function drawHalf(lines,halfY,head,color){
-          if(!lines)return;
-          ctx.fillStyle=color;ctx.font=pdfFont(27,900);
-          ctx.fillText(head,boxX+20,halfY+42);
-          lines.forEach(function(line,i){drawLine(ctx,line,boxX+176,halfY+42+i*42,29)});
-        }
-        drawHalf(tk.topLines,boxY,"✓ 適用","#146c2e");
-        drawHalf(tk.bottomLines,boxY+tk.topH,"✕ 不適用","#b30d28");
-        drawHalf(tk.whenLines,boxY+tk.topH+tk.bottomH,"領取時間","#8a5a00");
-      }else{
-        drawPill(ctx,row.label,left+pad,fy+14,44,FACT,LINE,INK,25);
-        row.lines.forEach(function(line,i){
-          drawLine(ctx,line,left+pad+244,fy+14+34+i*42,29);
-        });
-      }
-      fy+=row.h;
-      ctx.strokeStyle=LINE;ctx.lineWidth=1.5;
-      ctx.beginPath();ctx.moveTo(left+pad,fy);ctx.lineTo(left+PDF_CW-pad,fy);ctx.stroke();
-    });
-    ctx.restore();
-    rr(ctx,left,top,PDF_CW,height,22);
-    ctx.strokeStyle=LINE;ctx.lineWidth=2.5;ctx.stroke();
-  }
-  return {height:height,draw:draw};
+function openExportPicker(){
+  exportGrid.innerHTML=CINEMAS.map(function(c){
+    var n=activeActsForCinema(c.id).length;
+    return '<button class="export-cinema'+(c.id===currentCinema?" preselected":"")+'" type="button" data-export-cinema="'+c.id+'">'
+      +'<b>'+esc(c.label)+'</b><span>'+esc(c.full)+'</span><small>進行中 '+n+' 則</small></button>';
+  }).join("");
+  exportModal.hidden=false;
+  var focusBtn=exportGrid.querySelector(".preselected")||exportGrid.querySelector(".export-cinema");
+  if(focusBtn)focusBtn.focus();
 }
+function closeExportPicker(){
+  exportModal.hidden=true;
+  exportBtn.focus();
+}
+exportBtn.addEventListener("click",openExportPicker);
+exportCancel.addEventListener("click",closeExportPicker);
+exportModal.addEventListener("click",function(e){
+  if(e.target===exportModal&&!exporting)closeExportPicker();
+});
+document.addEventListener("keydown",function(e){
+  if(e.key==="Escape"&&!exportModal.hidden&&!exporting)closeExportPicker();
+});
+exportGrid.addEventListener("click",function(e){
+  var btn=e.target.closest?e.target.closest("[data-export-cinema]"):null;
+  if(btn)exportCinemaHtml(btn.getAttribute("data-export-cinema"));
+});
 
-function newPageCanvas(){
-  var c=document.createElement("canvas");
-  c.width=PDF_W;c.height=PDF_H;
-  var ctx=c.getContext("2d");
-  ctx.fillStyle="#ffffff";ctx.fillRect(0,0,PDF_W,PDF_H);
-  return {canvas:c,ctx:ctx};
-}
-function drawPdfHeader(ctx,meta){
-  var y=PDF_M;
-  ctx.fillStyle=INK;ctx.font=pdfFont(47,900);
-  ctx.fillText("片商活動・贈品・海報統整 — 最近活動",PDF_M,y+48);
-  ctx.fillStyle=MUTED;ctx.font=pdfFont(26,700);
-  ctx.fillText(meta,PDF_M,y+96);
-  ctx.strokeStyle=INK;ctx.lineWidth=4;
-  ctx.beginPath();ctx.moveTo(PDF_M,y+118);ctx.lineTo(PDF_W-PDF_M,y+118);ctx.stroke();
-  ctx.fillStyle=INK;ctx.font=pdfFont(29,900);
-  ctx.fillText("未來一個月活動",PDF_M,y+162);
-  var w=ctx.measureText("未來一個月活動  ").width;
-  ctx.fillStyle=MUTED;ctx.font=pdfFont(25,700);
-  ctx.fillText("只收國賓有演的片 · 依發布時間新→舊",PDF_M+w,y+162);
-  var legend=[["#f7c948","金色＝片商＋國賓都有"],["#c8102e","紅色＝限定，據點有列出"],["#14213d","藍色＝片商發布，國賓有上映"]];
-  var lx=PDF_M;
-  ctx.font=pdfFont(25,700);
-  legend.forEach(function(item){
-    rr(ctx,lx,y+182,24,24,6);
-    ctx.fillStyle=item[0];ctx.fill();
-    ctx.strokeStyle=LINE;ctx.lineWidth=1.5;ctx.stroke();
-    ctx.fillStyle=MUTED;
-    ctx.fillText(item[1],lx+34,y+204);
-    lx+=34+ctx.measureText(item[1]).width+36;
-  });
-  return y+238;
-}
-
-/* 把每頁 canvas 的 JPEG 組裝成 PDF 檔（A4） */
-function buildPdfBlob(pages){
-  var enc=new TextEncoder();
-  var parts=[],offset=0,offsets=[];
-  function push(data){
-    var bytes=typeof data==="string"?enc.encode(data):data;
-    parts.push(bytes);offset+=bytes.length;
-  }
-  function obj(id,bodyParts){
-    offsets[id]=offset;
-    push(id+" 0 obj\n");
-    bodyParts.forEach(push);
-    push("\nendobj\n");
-  }
-  var kids=pages.map(function(_,i){return (3+i*3)+" 0 R"}).join(" ");
-  push("%PDF-1.4\n");
-  obj(1,["<< /Type /Catalog /Pages 2 0 R >>"]);
-  obj(2,["<< /Type /Pages /Kids ["+kids+"] /Count "+pages.length+" >>"]);
-  pages.forEach(function(p,i){
-    var pageId=3+i*3,contentId=pageId+1,imageId=pageId+2;
-    var content="q 595.28 0 0 841.89 0 0 cm /Im"+i+" Do Q";
-    obj(pageId,["<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] "
-      +"/Resources << /XObject << /Im"+i+" "+imageId+" 0 R >> >> /Contents "+contentId+" 0 R >>"]);
-    obj(contentId,["<< /Length "+content.length+" >>\nstream\n"+content+"\nendstream"]);
-    obj(imageId,["<< /Type /XObject /Subtype /Image /Width "+p.w+" /Height "+p.h
-      +" /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length "+p.bytes.length+" >>\nstream\n",
-      p.bytes,"\nendstream"]);
-  });
-  var xrefAt=offset;
-  var total=3+pages.length*3;
-  var xref="xref\n0 "+total+"\n0000000000 65535 f \n";
-  for(var id=1;id<total;id++){
-    xref+=("0000000000"+offsets[id]).slice(-10)+" 00000 n \n";
-  }
-  push(xref);
-  push("trailer\n<< /Size "+total+" /Root 1 0 R >>\nstartxref\n"+xrefAt+"\n%%EOF");
-  return new Blob(parts,{type:"application/pdf"});
-}
-function canvasJpegBytes(canvas){
-  var b64=canvas.toDataURL("image/jpeg",0.92).split(",")[1];
-  var bin=atob(b64);
-  var bytes=new Uint8Array(bin.length);
-  for(var i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
-  return {w:canvas.width,h:canvas.height,bytes:bytes};
-}
-function loadImage(src){
+/* 海報縮成寬 440px 的 JPEG 內嵌，檔案輕、離線看得到圖。 */
+function loadExportImage(src){
   return new Promise(function(resolve){
     var img=new Image();
     img.onload=function(){resolve(img)};
@@ -1508,66 +1303,264 @@ function loadImage(src){
     img.src=src;
   });
 }
+function fetchImageDataUrl(src){
+  if(!window.fetch)return Promise.resolve(src);
+  return fetch(src).then(function(r){
+    if(!r.ok)throw new Error("image fetch failed");
+    return r.blob();
+  }).then(function(blob){
+    return new Promise(function(resolve,reject){
+      var reader=new FileReader();
+      reader.onload=function(){resolve(reader.result)};
+      reader.onerror=reject;
+      reader.readAsDataURL(blob);
+    });
+  }).catch(function(){return src});
+}
+function imageToDataUrl(src){
+  return loadExportImage(src).then(function(img){
+    if(!img||!img.naturalWidth)return fetchImageDataUrl(src);
+    try{
+      var scale=Math.min(1,440/img.naturalWidth);
+      var canvas=document.createElement("canvas");
+      canvas.width=Math.max(1,Math.round(img.naturalWidth*scale));
+      canvas.height=Math.max(1,Math.round(img.naturalHeight*scale));
+      var ctx=canvas.getContext("2d");
+      ctx.fillStyle="#ffffff";
+      ctx.fillRect(0,0,canvas.width,canvas.height);
+      ctx.drawImage(img,0,0,canvas.width,canvas.height);
+      return canvas.toDataURL("image/jpeg",0.84);
+    }catch(e){
+      return fetchImageDataUrl(src);
+    }
+  });
+}
 
-printBtn.addEventListener("click",function(){
-  var rawPdf=currentView==="active"?searchInput.value.trim():"";
-  var tokensPdf=rawPdf.split(/\s+/).map(norm).filter(Boolean);
-  var visibleActs=cards
-    .filter(function(c){
-      return c.getAttribute("data-status")==="active"&&cardInCinema(c)
-        &&tokensPdf.every(function(t){return c.getAttribute("data-search").indexOf(t)>-1});
-    })
-    .map(function(c){return acts[Number(c.getAttribute("data-idx"))]});
-  if(!visibleActs.length){showPdfMsg("目前沒有符合的活動，先清除搜尋再匯出。");return}
-  var btnText=document.getElementById("print-btn-text");
-  var originalText=btnText.textContent;
-  printBtn.disabled=true;
-  btnText.textContent="PDF 產生中…";
-  showPdfMsg("");
-  var meta=printMetaText();
+var EXPORT_CSS=[
+"*{box-sizing:border-box}",
+"html{font-size:17px}",
+"body{margin:0;background:#f4f1ea;color:#1b1a17;font-family:'Microsoft JhengHei','PingFang TC','Noto Sans TC',system-ui,sans-serif}",
+".wrap{max-width:980px;margin:0 auto;padding:1.25rem 1rem 3rem}",
+".site-head{background:#14213d;color:#fff;border-radius:1.1rem;padding:1.4rem 1.6rem;margin-bottom:1rem}",
+".head-kicker{margin:0;color:#f7c948;font-size:1rem;font-weight:900}",
+".site-head h1{margin:.25rem 0 0;font-size:2.9rem;font-weight:900;line-height:1.2}",
+".head-meta{margin:.6rem 0 0;font-size:1.05rem;font-weight:700;line-height:1.6}",
+".toolbar{position:sticky;top:.5rem;z-index:20;display:flex;flex-wrap:wrap;align-items:center;gap:.6rem;background:#fffdf8;border:1.5px solid #ddd3c0;border-radius:1rem;padding:.65rem;box-shadow:0 8px 24px rgba(27,26,23,.1)}",
+".cats{display:flex;flex-wrap:wrap;gap:.5rem;flex:1}",
+".cat-btn{cursor:pointer;font:inherit;font-size:1.05rem;font-weight:900;color:#1b1a17;background:#f7f2e7;border:2px solid #ddd3c0;border-radius:.8rem;padding:.55rem 1rem;min-height:3.25rem}",
+".cat-btn small{font-size:.85rem;font-weight:900;color:#6f6a5e;margin-left:.35rem}",
+".cat-btn:hover{border-color:#c8102e}",
+".cat-btn[aria-pressed='true']{color:#fff;background:#c8102e;border-color:#c8102e}",
+".cat-btn[aria-pressed='true'] small{color:rgba(255,255,255,.85)}",
+".fontctl{display:flex;align-items:center;gap:.4rem}",
+".fontctl button{cursor:pointer;font:inherit;font-size:1.15rem;font-weight:900;color:#1b1a17;background:#fffdf8;border:2px solid #ddd3c0;border-radius:.8rem;width:3.25rem;height:3.25rem}",
+".fontctl button:hover:not(:disabled){border-color:#c8102e;color:#c8102e}",
+".fontctl button:disabled{opacity:.35;cursor:default}",
+"#font-size{min-width:3.6rem;text-align:center;font-weight:900;color:#6f6a5e}",
+".showing{margin:.85rem .25rem .25rem;color:#6f6a5e;font-size:.95rem;font-weight:700}",
+".showing b{color:#c8102e}",
+".list{display:grid;gap:1rem;margin-top:.6rem}",
+".card{background:#fffdf8;border:1px solid #ddd3c0;border-radius:1.1rem;overflow:hidden;box-shadow:0 8px 24px rgba(27,26,23,.08)}",
+".tagbar{display:flex;align-items:center;justify-content:center;text-align:center;font-weight:900;font-size:1.1rem;line-height:1.3;padding:.7rem 1rem}",
+".tagbar.both{background:#f7c948;color:#2a1d00;border-bottom:2px solid #8a6400}",
+".tagbar.only{background:#c8102e;color:#fff}",
+".tagbar.dist{background:#14213d;color:#fff}",
+".card-body{padding:1rem}",
+".head{display:grid;grid-template-columns:11.5rem minmax(0,1fr);gap:1.25rem;align-items:start}",
+".poster img{width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:.75rem;display:block;background:#f7f2e7}",
+".content{min-width:0}",
+".topline{display:flex;align-items:center;justify-content:space-between;gap:.6rem}",
+".film{color:#6f6a5e;font-size:.85rem;font-weight:700}",
+".pub{color:#c8102e;font-weight:900;white-space:nowrap}",
+".now{font-size:.8rem;font-weight:900;color:#c8102e;border:1.5px solid #c8102e;border-radius:999px;padding:.1rem .55rem;white-space:nowrap}",
+".gift{font-size:1.65rem;font-weight:900;line-height:1.32;margin:.3rem 0 0}",
+".loc{margin-top:.75rem;background:#f7f2e7;border:1px solid #ddd3c0;border-radius:.75rem;padding:.75rem .9rem}",
+".loc-value{font-size:1.02rem;font-weight:700;line-height:1.55;margin-top:.45rem}",
+".loc-value strong{font-weight:900}",
+".warn{color:#c8102e;font-weight:900}",
+".places{display:grid;gap:.4rem;margin:.55rem 0 .1rem;padding:0;list-style:none}",
+".places li{border:1.5px solid #c8102e;border-radius:.6rem;background:#fffdf8;padding:.35rem .7rem;font-size:.95rem;font-weight:900;line-height:1.35}",
+".facts{margin:1rem 0 0;padding:0;list-style:none;border-top:1px solid #ddd3c0}",
+".facts li{display:grid;grid-template-columns:7.75rem minmax(0,1fr);gap:.75rem;padding:.6rem 0;border-bottom:1px solid #ddd3c0;align-items:start}",
+".fact-label{display:inline-flex;align-items:center;justify-content:center;background:#f7f2e7;border:1px solid #ddd3c0;border-radius:999px;padding:.25rem .45rem;font-size:.85rem;font-weight:900;white-space:nowrap}",
+".fact-value{font-size:1.02rem;font-weight:600;line-height:1.55;padding-top:.1rem}",
+".fact-value strong{font-weight:900}",
+".facts li.ticket-row .fact-label{background:#c8102e;border-color:#c8102e;color:#fff}",
+".facts li.ticket-row .fact-value{padding-top:0}",
+".ticket-split{border:1.5px solid #ddd3c0;border-radius:.75rem;overflow:hidden}",
+".ticket-half{display:flex;gap:.6rem;align-items:baseline;padding:.55rem .75rem}",
+".ticket-half.ok{background:#e7f3ea}",
+".ticket-half.no{background:#fdecea}",
+".ticket-half.when{background:#fff3d1}",
+".ticket-half+.ticket-half{border-top:1.5px solid #ddd3c0}",
+".ticket-head{flex:none;min-width:4.75rem;font-size:.88rem;font-weight:900;white-space:nowrap}",
+".ticket-half.ok .ticket-head{color:#146c2e}",
+".ticket-half.no .ticket-head{color:#b30d28}",
+".ticket-half.when .ticket-head{color:#8a5a00}",
+".ticket-text{font-weight:700}",
+".links{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.9rem}",
+".origin{display:inline-flex;align-items:center;gap:.4rem;text-decoration:none;color:#1b1a17;font-weight:900;font-size:.95rem;border:1.5px solid #ddd3c0;border-radius:.7rem;padding:.55rem .9rem;min-height:2.75rem;background:#fffdf8}",
+".origin:hover{border-color:#c8102e;color:#c8102e}",
+".origin small{color:#6f6a5e;font-weight:500;font-size:.82rem}",
+".empty{text-align:center;background:#fffdf8;border:1.5px dashed #ddd3c0;border-radius:1rem;padding:2.2rem 1.2rem;color:#6f6a5e;margin-top:.6rem}",
+".empty b{display:block;color:#1b1a17;font-size:1.15rem;margin-bottom:.4rem}",
+".foot{margin-top:1.6rem;color:#6f6a5e;font-size:.85rem;line-height:1.8;border-top:1px solid #ddd3c0;padding-top:1rem}",
+"@media(max-width:640px){",
+"  .wrap{padding:.8rem .7rem 2.5rem}",
+"  .site-head{padding:1.1rem 1.1rem}",
+"  .site-head h1{font-size:2.1rem}",
+"  .cats{flex-basis:100%}",
+"  .cat-btn{flex:1 1 42%}",
+"  .fontctl{margin-left:auto}",
+"  .head{grid-template-columns:7.5rem minmax(0,1fr);gap:.9rem}",
+"  .gift{font-size:1.3rem}",
+"  .facts li{grid-template-columns:6.75rem minmax(0,1fr);gap:.55rem}",
+"  .facts li.ticket-row{grid-template-columns:minmax(0,1fr);gap:.5rem}",
+"  .facts li.ticket-row .fact-label{justify-self:start;padding:.25rem .9rem}",
+"}",
+"@media print{",
+"  .toolbar,.links,.showing{display:none!important}",
+"  body{background:#fff}",
+"  .wrap{max-width:none;padding:0}",
+"  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}",
+"  .card{box-shadow:none;break-inside:avoid;page-break-inside:avoid}",
+"}"
+].join("\n");
 
+var EXPORT_JS=[
+"(function(){",
+"  var btns=Array.prototype.slice.call(document.querySelectorAll('.cat-btn'));",
+"  var cards=Array.prototype.slice.call(document.querySelectorAll('#list .card'));",
+"  var showing=document.getElementById('showing');",
+"  var empty=document.getElementById('empty');",
+"  function setCat(cat,label){",
+"    var shown=0;",
+"    cards.forEach(function(card){",
+"      var hit=cat==='all'||(' '+card.getAttribute('data-cats')+' ').indexOf(' '+cat+' ')>-1;",
+"      card.style.display=hit?'':'none';",
+"      if(hit)shown++;",
+"    });",
+"    btns.forEach(function(b){b.setAttribute('aria-pressed',b.getAttribute('data-cat')===cat?'true':'false')});",
+"    showing.innerHTML='目前顯示「'+label+'」<b>'+shown+'</b> 則';",
+"    empty.hidden=shown!==0;",
+"  }",
+"  btns.forEach(function(b){",
+"    b.addEventListener('click',function(){setCat(b.getAttribute('data-cat'),b.getAttribute('data-label'))});",
+"  });",
+"  var scales=[0.85,0.925,1,1.1,1.2,1.35];",
+"  var labels=['85%','92%','100%','110%','120%','135%'];",
+"  var idx=2;",
+"  var dec=document.getElementById('font-dec');",
+"  var inc=document.getElementById('font-inc');",
+"  var sizeLabel=document.getElementById('font-size');",
+"  function applyFont(){",
+"    document.documentElement.style.fontSize=(17*scales[idx])+'px';",
+"    sizeLabel.textContent=labels[idx];",
+"    dec.disabled=idx===0;",
+"    inc.disabled=idx===scales.length-1;",
+"  }",
+"  dec.addEventListener('click',function(){if(idx>0){idx--;applyFont()}});",
+"  inc.addEventListener('click',function(){if(idx<scales.length-1){idx++;applyFont()}});",
+"  applyFont();",
+"  setCat('all','全部活動');",
+"})();"
+].join("\n");
+
+function buildExportHtml(cinemaId,list,images){
+  var d=new Date();
+  var weekdays=["日","一","二","三","四","五","六"];
+  var dateStr=d.getFullYear()+"/"+pad2(d.getMonth()+1)+"/"+pad2(d.getDate())
+    +"（"+weekdays[d.getDay()]+"）"+pad2(d.getHours())+":"+pad2(d.getMinutes());
+  var full=cinemaFull(cinemaId);
+  var catsList=list.map(actCategories);
+  function countCat(cat){
+    return catsList.filter(function(c){return c.indexOf(cat)>-1}).length;
+  }
+  var catButtons=[
+    ["all","全部活動",list.length],
+    ["poster","海報・隨票贈",countCat("poster")],
+    ["special","特別場・套票",countCat("special")],
+    ["limited","限定影城",countCat("limited")]
+  ].map(function(c){
+    return '<button class="cat-btn" type="button" data-cat="'+c[0]+'" data-label="'+c[1]
+      +'" aria-pressed="'+(c[0]==="all")+'">'+c[1]+'<small>'+c[2]+' 則</small></button>';
+  }).join("");
+  var cardsHtml=list.map(function(x,i){
+    return '<article class="card" data-cats="'+catsList[i].join(" ")+'">'
+      +'<div class="tagbar '+x.kind+'">'+esc(x.tag)+'</div>'
+      +'<div class="card-body">'
+        +'<div class="head">'
+          +'<div class="poster"><img src="'+images[x.img]+'" alt="'+esc(x.alt)+'"></div>'
+          +'<div class="content">'
+            +'<div class="topline"><div class="film">《'+esc(x.film)+'》 <span class="pub">'+pubLabel(x)+'</span></div>'
+            +(x.now?'<span class="now">進行中</span>':'')+'</div>'
+            +'<h2 class="gift">'+esc(x.gift)+'</h2>'
+            +locationHtml(x)
+          +'</div>'
+        +'</div>'
+        +factsHtml(x)+linksHtml(x)
+      +'</div></article>';
+  }).join("\n");
+  return '<!doctype html>\n<html lang="zh-Hant">\n<head>\n<meta charset="utf-8">\n'
+    +'<meta name="viewport" content="width=device-width, initial-scale=1">\n'
+    +'<title>'+esc(full)+'｜活動贈品（'+dateStr+' 匯出）</title>\n'
+    +'<style>\n'+EXPORT_CSS+'\n</style>\n</head>\n<body>\n<main class="wrap">\n'
+    +'<header class="site-head">'
+    +'<p class="head-kicker">國賓影城 · 活動贈品海報統整</p>'
+    +'<h1>'+esc(full)+'</h1>'
+    +'<p class="head-meta">匯出日期：'+dateStr+'　·　進行中 '+list.length+' 則　·　只含本據點活動</p>'
+    +'</header>\n'
+    +'<div class="toolbar">'
+    +'<div class="cats" role="group" aria-label="活動分類">'+catButtons+'</div>'
+    +'<div class="fontctl" role="group" aria-label="字體大小">'
+    +'<button id="font-dec" type="button" aria-label="縮小字體">A−</button>'
+    +'<span id="font-size">100%</span>'
+    +'<button id="font-inc" type="button" aria-label="放大字體">A＋</button>'
+    +'</div></div>\n'
+    +'<p class="showing" id="showing" aria-live="polite"></p>\n'
+    +'<section class="list" id="list" aria-label="活動清單">\n'+cardsHtml+'\n</section>\n'
+    +'<div class="empty" id="empty" hidden><b>這個分類目前沒有活動</b>點上面其他分類看。</div>\n'
+    +'<p class="foot">'+esc(full)+' 活動贈品，匯出日期 '+dateStr+'。活動時間、場次與贈品數量以現場公告為準；原文連結需連網才能開啟。</p>\n'
+    +'</main>\n<script>\n'+EXPORT_JS+'\n<\/script>\n</body>\n</html>\n';
+}
+
+function exportCinemaHtml(cinemaId){
+  if(exporting)return;
+  var list=activeActsForCinema(cinemaId);
+  if(!list.length){showExportMsg("這家據點目前沒有進行中的活動。");return}
+  exporting=true;
+  exportBtn.disabled=true;
+  exportBtnText.textContent="匯出中…";
+  exportCancel.disabled=true;
+  Array.prototype.forEach.call(exportGrid.querySelectorAll(".export-cinema"),function(b){b.disabled=true});
+  showExportMsg("");
   var srcs=[];
-  visibleActs.forEach(function(x){if(srcs.indexOf(x.img)===-1)srcs.push(x.img)});
-  Promise.all([document.fonts.ready].concat(srcs.map(loadImage))).then(function(results){
+  list.forEach(function(x){if(srcs.indexOf(x.img)===-1)srcs.push(x.img)});
+  Promise.all(srcs.map(imageToDataUrl)).then(function(dataUrls){
     var images={};
-    srcs.forEach(function(src,i){images[src]=results[i+1]});
-    var measureCtx=document.createElement("canvas").getContext("2d");
-    var layouts=visibleActs.map(function(x){return layoutCard(measureCtx,x,images[x.img])});
-
-    var pages=[],page=newPageCanvas();
-    var y=drawPdfHeader(page.ctx,meta);
-    layouts.forEach(function(layout){
-      if(y+layout.height>PDF_H-PDF_M-30){
-        pages.push(page);
-        page=newPageCanvas();
-        y=PDF_M;
-      }
-      layout.draw(page.ctx,y);
-      y+=layout.height+26;
-    });
-    pages.push(page);
-    pages.forEach(function(p,i){
-      p.ctx.fillStyle=MUTED;p.ctx.font=pdfFont(23,700);p.ctx.textAlign="center";
-      p.ctx.fillText("第 "+(i+1)+" / "+pages.length+" 頁",PDF_W/2,PDF_H-34);
-      p.ctx.textAlign="left";
-    });
-    var blob=buildPdfBlob(pages.map(function(p){return canvasJpegBytes(p.canvas)}));
+    srcs.forEach(function(src,i){images[src]=dataUrls[i]});
+    var html=buildExportHtml(cinemaId,list,images);
     var d=new Date();
     var a=document.createElement("a");
-    a.href=URL.createObjectURL(blob);
-    a.download="片商活動_"+d.getFullYear()+pad2(d.getMonth()+1)+pad2(d.getDate())+".pdf";
+    a.href=URL.createObjectURL(new Blob([html],{type:"text/html;charset=utf-8"}));
+    a.download=cinemaLabel(cinemaId)+"國賓_活動贈品_"
+      +d.getFullYear()+pad2(d.getMonth()+1)+pad2(d.getDate())+".html";
     document.body.appendChild(a);
     a.click();
     a.remove();
     setTimeout(function(){URL.revokeObjectURL(a.href)},4000);
-    showPdfMsg("PDF 已產生並下載，印出來就能在上班前先看。");
+    exportModal.hidden=true;
+    showExportMsg("已匯出「"+cinemaFull(cinemaId)+"」HTML（進行中 "+list.length+" 則），可放共享資料夾離線開啟。");
   }).catch(function(){
-    showPdfMsg("PDF 產生失敗，請再試一次，或用瀏覽器列印（Ctrl+P）另存 PDF。");
+    showExportMsg("匯出失敗，請再試一次。");
   }).then(function(){
-    printBtn.disabled=false;
-    btnText.textContent=originalText;
+    exporting=false;
+    exportBtn.disabled=false;
+    exportBtnText.textContent="匯出 HTML";
+    exportCancel.disabled=false;
+    Array.prototype.forEach.call(exportGrid.querySelectorAll(".export-cinema"),function(b){b.disabled=false});
   });
-});
+}
 applySearch();
 </script>
 </body>
