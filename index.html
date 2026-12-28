@@ -185,26 +185,26 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid rgba(
   display:block;width:100%;height:auto;aspect-ratio:2/3;object-fit:cover;
   position:sticky;top:.9rem
 }
-/* 贈品圖示範卡：左邊改放贈品圖，週次多贈品多張小圖，點圖放大 */
-.card.has-gifts .card-body{grid-template-columns:13rem minmax(0,1fr)}
-.giftbox{background:var(--fact);border-right:1px solid var(--line);min-width:0;padding:.75rem}
+/* 贈品圖示範卡：左邊上方海報、下方贈品圖小圖，週次多張往下排，點圖放大 */
+.rail{background:var(--fact);border-right:1px solid var(--line);min-width:0}
+.rail-poster{display:block;width:100%;height:auto;aspect-ratio:2/3;object-fit:cover}
+.giftbox{padding:.75rem .65rem .85rem}
 .giftbox-head{
   display:flex;align-items:center;justify-content:space-between;gap:.4rem;
   margin-bottom:.6rem;font-size:.82rem;font-weight:900
 }
 .giftbox-head .demo-badge{background:var(--red);color:#fff;border-radius:999px;padding:.18rem .65rem;white-space:nowrap}
 .giftbox-head .gift-hint{color:var(--muted);white-space:nowrap}
-.gift-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.55rem}
-.giftbox.single .gift-grid{grid-template-columns:minmax(0,1fr)}
+.gift-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:.6rem;justify-items:center}
 .gift-thumb{
   cursor:pointer;padding:0;background:var(--panel);color:var(--ink);
-  border:1.5px solid var(--line);border-radius:.65rem;overflow:hidden;text-align:center
+  border:1.5px solid var(--line);border-radius:.65rem;overflow:hidden;text-align:center;
+  width:100%;max-width:7.5rem
 }
 .gift-thumb:hover{border-color:var(--red)}
-.gift-thumb img{display:block;width:100%;height:auto;aspect-ratio:3/4;object-fit:cover}
-.giftbox.single .gift-thumb img{aspect-ratio:auto}
-.gift-cap{display:block;padding:.38rem .25rem .45rem;font-size:.8rem;font-weight:900;line-height:1.35}
-.gift-cap small{display:block;color:var(--red);font-size:.74rem;font-weight:900}
+.gift-thumb img{display:block;width:100%;height:auto}
+.gift-cap{display:block;padding:.35rem .3rem .42rem;font-size:.78rem;font-weight:900;line-height:1.4}
+.gift-cap small{color:var(--red);font-size:.74rem;font-weight:900;margin-right:.3rem;white-space:nowrap}
 /* 贈品圖放大 */
 .lightbox{
   position:fixed;inset:0;z-index:80;display:grid;place-items:center;
@@ -373,10 +373,9 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid rgba(
   .tagbar{font-size:.98rem;padding:.6rem .7rem}
   .card-body{grid-template-columns:6.1rem minmax(0,1fr)}
   .poster img{top:.6rem}
-  .card.has-gifts .card-body{grid-template-columns:minmax(0,1fr)}
-  .giftbox{border-right:0;border-bottom:1px solid var(--line);padding:.7rem .85rem .85rem}
-  .gift-grid{grid-template-columns:repeat(auto-fit,minmax(6.2rem,1fr))}
-  .giftbox.single .gift-thumb{max-width:11.5rem;margin:0 auto;width:100%}
+  .giftbox{padding:.55rem .45rem .65rem}
+  .giftbox-head{flex-direction:column;align-items:flex-start;gap:.3rem}
+  .gift-cap{font-size:.7rem;padding:.3rem .2rem .38rem}
   .lightbox-prev{left:.4rem}
   .lightbox-next{right:.4rem}
   .card-content{padding:.95rem .85rem 1.05rem}
@@ -1250,11 +1249,10 @@ function spineColor(x){
   for(var i=0;i<x.film.length;i++)h=(h*31+x.film.charCodeAt(i))>>>0;
   return SPINES[h%SPINES.length];
 }
-/* 贈品圖示範：x.gifts 有值時左邊改放贈品圖（週次多張小圖／單一贈品一張），點圖放大；
+/* 贈品圖示範：x.gifts 有值時左邊上方海報、下方贈品圖小圖（週次多張往下排），點圖放大；
    imgMap 是匯出 HTML 時把圖片換成嵌入 data URI 的對照表。 */
 function giftboxHtml(x,imgMap){
-  var single=x.gifts.length===1;
-  return '<div class="giftbox'+(single?" single":"")+'">'
+  return '<div class="giftbox">'
     +'<div class="giftbox-head"><span class="demo-badge">贈品圖示範</span>'
     +'<span class="gift-hint">點圖放大</span></div>'
     +'<div class="gift-grid">'
@@ -1273,7 +1271,9 @@ function cardHtml(x,id,extraAttrs,imgSrc,imgMap){
     +'" data-cats="'+x.cats.join(" ")+'"'+(extraAttrs||"")+'>'
     +'<div class="tagbar '+x.kind+'">'+esc(x.tag)+'</div>'
     +'<div class="card-body">'
-      +(x.gifts?giftboxHtml(x,imgMap)
+      +(x.gifts
+        ?'<div class="rail"><img class="rail-poster" src="'+esc(imgSrc||x.img)+'" alt="'+esc(x.alt||("《"+x.film+"》海報"))+'" loading="lazy" decoding="async" onerror="this.style.display=\'none\'">'
+          +giftboxHtml(x,imgMap)+'</div>'
         :'<div class="poster"><img src="'+esc(imgSrc||x.img)+'" alt="'+esc(x.alt||("《"+x.film+"》海報"))+'" loading="lazy" decoding="async" onerror="this.style.display=\'none\'"></div>')
       +'<div class="card-content">'
         +'<div class="topline"><div class="film">《'+esc(x.film)+'》<span class="pub">'+pubLabel(x)+'</span></div>'
