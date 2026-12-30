@@ -1677,9 +1677,10 @@ window.addEventListener("beforeprint",function(){
   updatePrintHead();
 });
 
-/* 匯出單據點 HTML：同一套版面（含左邊海報），只含該據點進行中的活動，
-   頁首大字標據點與匯出日期，檔內有分類篩選、快速索引、A−／A＋，
-   不放顏色圖例；海報縮圖後嵌入檔案，單一檔案離線可開、滑鼠點按切換不用打字。 */
+/* 匯出單據點 HTML（v3）：只含該據點 status=active 活動，檔內分
+   今天可發／即將開始／期限未標明三區，過期隱藏、每分鐘依電腦時間重判；
+   分類篩選、快速索引、A−／A＋、贈品圖放大保留，不放顏色圖例；
+   海報與贈品圖縮圖後嵌入檔案，單一檔案離線可開、滑鼠點按切換不用打字。 */
 var exportBtn=document.getElementById("export-btn");
 var exportBtnText=document.getElementById("export-btn-text");
 var exportMsg=document.getElementById("export-msg");
@@ -1722,7 +1723,281 @@ exportGrid.addEventListener("click",function(e){
   if(btn)exportCinemaHtml(btn.getAttribute("data-export-cinema"));
 });
 
+/* 匯出單據點版 v3 規則（只改匯出產出，主畫面、活動資料不動）：
+   分三區 今天可發／即將開始／期限未標明，過期隱藏，匯出檔每分鐘依電腦時間重判；
+   日期、份數、每人上限由原文欄位自動解析，不寫死片名或日期；
+   判斷不了列「期限未標明」，請現場問行政，不要猜。 */
+function exportStripTags(s){return String(s||"").replace(/<[^>]+>/g,"")}
+function exportDisplayText(s){
+  return String(s||"").replace(/<[^>]+>/g," ").replace(/\s+/g," ").trim();
+}
+function exportFact(x,keyword){
+  var found="";
+  x.facts.forEach(function(f){if(f[0].indexOf(keyword)>-1)found=f[1]});
+  return found;
+}
+function exportDateStr(y,m,d){return y+"-"+pad2(m)+"-"+pad2(d)}
+function exportAddDays(dateStr,days){
+  var p=dateStr.split("-");
+  var t=new Date(Date.UTC(+p[0],+p[1]-1,+p[2])+days*86400000);
+  return exportDateStr(t.getUTCFullYear(),t.getUTCMonth()+1,t.getUTCDate());
+}
+/* 日期解析：優先讀「時間」欄，剔除開賣／啟售／預售日期段；
+   原文有起迄照原文；單一場次算同一天；「X 起首週」至當週週日（推定）；
+   「X 起一個月內」至下個月同日前一天（推定）；
+   只寫起日或上映日起標「原文未寫結束日」，不拿資料 end 欄位當結束日；
+   時間欄無日期列期限未標明。年份依發布日期推算跨年。 */
+function exportDateMeta(x){
+  var raw=exportStripTags(exportFact(x,"時間"));
+  var pub=(x.pub||"").split("T")[0].split("-");
+  var pubYear=+pub[0]||new Date().getFullYear(),pubMonth=+pub[1]||1;
+  var text=raw.split(/[；;，,]/).filter(function(seg){
+    return !/開賣|啟售|預售/.test(seg);
+  }).join("，");
+  var tokens=[],re=/(?:(\d{4})\/)?(\d{1,2})\/(\d{1,2})(?:\s*[（(][^）)]*[）)])?/g,m;
+  while((m=re.exec(text))!==null){
+    var mo=+m[2],da=+m[3];
+    if(mo<1||mo>12||da<1||da>31)continue;
+    tokens.push({year:m[1]?+m[1]:null,month:mo,day:da,index:m.index,end:re.lastIndex});
+  }
+  if(!tokens.length){
+    return {start:"",end:"",unknown:true,inferred:false,
+      label:"期限未標明，先問行政再發，不要猜"};
+  }
+  var first=tokens[0];
+  var firstYear=first.year||(pubMonth-first.month>=10?pubYear+1:pubYear);
+  var start=exportDateStr(firstYear,first.month,first.day);
+  if(tokens.length>1){
+    var between=text.slice(first.end,tokens[1].index);
+    if(/^[～~\-－–—、\s]*$/.test(between)&&/[～~\-－–—、]/.test(between)){
+      var last=tokens[1],i=1;
+      while(i+1<tokens.length){
+        var sep=text.slice(tokens[i].end,tokens[i+1].index);
+        if(!/^[、\s]*$/.test(sep))break;
+        i++;last=tokens[i];
+      }
+      var endYear=last.year||(last.month<first.month?firstYear+1:firstYear);
+      var end=exportDateStr(endYear,last.month,last.day);
+      return {start:start,end:end,unknown:false,inferred:false,
+        label:"可發期間："+start+" ～ "+end};
+    }
+  }
+  if(/一個月內/.test(text)){
+    var ty=firstYear,tm=first.month+1;
+    if(tm>12){tm=1;ty++}
+    var lastDay=new Date(Date.UTC(ty,tm,0)).getUTCDate();
+    var endMonth=exportAddDays(
+      exportDateStr(ty,tm,Math.min(first.day,lastDay)),-1);
+    return {start:start,end:endMonth,unknown:false,inferred:true,
+      label:"可發期間："+start+" ～ "+endMonth+"（推定）"};
+  }
+  if(/首週|首周/.test(text)){
+    var dow=new Date(Date.UTC(firstYear,first.month-1,first.day)).getUTCDay();
+    var endWeek=exportAddDays(start,(7-dow)%7);
+    return {start:start,end:endWeek,unknown:false,inferred:true,
+      label:"可發期間："+start+" ～ "+endWeek+"（推定）"};
+  }
+  var after=text.slice(first.end).split(/[，,；;]/)[0];
+  if(/起|上映/.test(after)){
+    return {start:start,end:"",unknown:false,inferred:false,
+      label:"可發期間："+start+" 起（原文未寫結束日）"};
+  }
+  return {start:start,end:start,unknown:false,inferred:false,
+    label:"可發期間："+start+" ～ "+start};
+}
+/* 分區判定（匯出檔內同一套邏輯）：過期隱藏、未開始即將開始、無日期期限未標明。 */
+function exportClassify(start,end,today){
+  if(end&&today>end)return "expired";
+  if(!start)return "unknown";
+  if(today<start)return "upcoming";
+  return "today";
+}
+/* 紅色警示（匯出檔內同一套邏輯）：電腦時間早於匯出時間，或非匯出當天。 */
+function exportWarning(now,exportDate,exportTs){
+  var today=now.getFullYear()+"-"+pad2(now.getMonth()+1)+"-"+pad2(now.getDate());
+  if(now.getTime()<exportTs)
+    return "⚠ 電腦時間早於匯出時間，請先確認電腦時間，勿直接發放。";
+  if(today!==exportDate)
+    return "⚠ 非匯出當天（匯出日 "+exportDate+"、今天 "+today
+      +"），活動可能已變更，請確認是否為最新檔再發放。";
+  return "";
+}
+function exportNum(s){
+  var map={"一":1,"二":2,"兩":2,"三":3,"四":4,"五":5,"六":6};
+  return map[s]||parseInt(s,10)||1;
+}
+/* 大字份數與每人上限：由怎麼拿／贈品自動解析，有上限才顯示。 */
+function exportQtyMeta(x){
+  var how=exportStripTags(exportFact(x,"怎麼拿"));
+  var giftFact=exportStripTags(exportFact(x,"贈品"));
+  var texts=[how,giftFact,x.gift||""];
+  var patterns=[
+    /買\s*1\s*張[^。；]*?送\s*(\d+|[一二兩三四五六])\s*(份|套|張)/,
+    /1\s*張(?:電影票|票)\s*換\s*(\d+|[一二兩三四五六])\s*(份|套|張)/,
+    /買\s*1\s*張[^。；，]*?換\s*(\d+|[一二兩三四五六])\s*(份|套|張)/,
+    /送\s*(\d+|[一二兩三四五六])\s*(份|套|張)/
+  ];
+  var qty=1,unit="份",found=false;
+  for(var pi=0;pi<patterns.length&&!found;pi++){
+    for(var ti=0;ti<texts.length;ti++){
+      var m=texts[ti].match(patterns[pi]);
+      if(m){qty=exportNum(m[1]);unit=m[2];found=true;break}
+    }
+  }
+  var both=how+" "+giftFact;
+  var lm=both.match(/每人(?:一次)?最多(?:換|買|領|兌換)?\s*(\d+|[一二兩三四五六])\s*(份|套|張)?/)
+    ||both.match(/每人上限\s*(\d+|[一二兩三四五六])\s*(份|套|張)?/);
+  return {qty:qty,unit:unit,
+    limit:lm?exportNum(lm[1]):null,limitUnit:lm?(lm[2]||unit):unit,
+    label:"1 張票 → "+qty+" "+unit};
+}
+/* 發放條件：領取時間、不適用票種、限特定版別；特別場在大字旁標需○○票。 */
+function exportCondMeta(x){
+  var how=exportStripTags(exportFact(x,"怎麼拿"));
+  var giftFact=exportStripTags(exportFact(x,"贈品"));
+  var sessionRe=/買\s*1\s*[張套]\s*([^\s，。；、]{0,14}?(?:特別場|倒數場|搶先場|應援場|聖誕場|沉浸場|紀念場|宴席場|最終回歸場))(?:電影票|套票|票)/;
+  var sm=how.match(sessionRe)||giftFact.match(sessionRe);
+  var session="";
+  if(sm)session="需"+sm[1]+"票";
+  else if(/跨年倒數場/.test(x.gift||""))session="需跨年倒數場票";
+  else if(/特別場/.test(x.gift||""))session="需特別場票";
+  else if(/聖誕場/.test(x.gift||""))session="需聖誕場票";
+  var when="",no="",cond="";
+  var ticket=exportFact(x,"可領票種");
+  if(ticket){
+    var t=splitTicket(ticket);
+    var top=exportStripTags(t.top).replace(/^適用：/,"")
+      .replace(/[；;]\s*$/,"").trim();
+    var bottom=exportStripTags(t.bottom).replace(/[；;]\s*$/,"").trim();
+    var whenText=exportStripTags(t.when).trim();
+    if(whenText)when="領取時間："+whenText;
+    if(bottom)no="不適用票種："+bottom;
+    if(top&&/^(限|僅|只)/.test(top))cond="領取條件："+top;
+  }
+  return {session:session,when:when,no:no,cond:cond};
+}
+/* 片商提示：只在片商特別場、國賓未公告（無國賓原文連結）時顯示。 */
+function exportDistNote(x){
+  if(x.cats.indexOf("special")===-1)return "";
+  var hasAmb=x.links.some(function(l){return l.label.indexOf("國賓")>-1});
+  if(hasAmb)return "";
+  var name="";
+  for(var i=0;i<x.links.length&&!name;i++){
+    var l=x.links[i];
+    var cand=(l.small||"").replace(/→/g,"")
+      .replace(/Facebook|Instagram|Threads|IG/gi,"").trim();
+    if(!cand)cand=(l.label||"")
+      .replace(/片商原文|國賓原文|原文|IG|Facebook|Instagram|Threads/gi,"").trim();
+    if(cand)name=cand;
+  }
+  if(!name){
+    var loc=exportStripTags(exportFact(x,"地點"));
+    var lm=loc.match(/([^，。；、\s]{2,14}?)(?:發布|發佈)/);
+    if(lm)name=lm[1];
+  }
+  if(!name)name="片商";
+  return "請客人查看『"+name+"』粉絲專頁；本館有賣此場次時，請問行政";
+}
+/* 匯出快速索引：與卡片同分區、同順序，不顯示發布日期。 */
+function exportIndexItemHtml(x,targetId){
+  return '<button class="index-item" type="button" data-target="'+targetId
+    +'" data-cats="'+x.cats.join(" ")+'">'
+    +'<span class="index-bar" style="background:'+spineColor(x)+'"></span>'
+    +'<span class="index-text"><span class="index-film">《'+esc(x.film)+'》</span>'
+    +'<span class="index-gift">'+esc(x.gift)+'</span></span></button>';
+}
+/* 匯出卡：左海報（有贈品圖時海報下贈品圖）、右片名小字、贈品大標、大字份數、
+   條件、日期、怎麼拿原文、原文連結、另有據點；不顯示地點清單、限定橫幅、
+   進行中／已下檔標籤、發布日期與內部判斷代號。 */
+function exportCardHtml(x,id,cinemaId,posterMap){
+  var meta=exportDateMeta(x),qty=exportQtyMeta(x),cond=exportCondMeta(x);
+  var note=exportDistNote(x);
+  var how=exportDisplayText(exportFact(x,"怎麼拿"));
+  var links=x.links.map(function(l){
+    var small=(l.small||"").replace(/→/g,"").trim();
+    return '<a href="'+esc(l.url)+'" target="_blank" rel="noopener">'
+      +esc(l.label)+(small?"（"+esc(small)+"）":"")+"</a>";
+  }).join("・");
+  var others=[];
+  if(x.places&&x.places.length){
+    others=x.cinemas.filter(function(cid){return cid!==cinemaId})
+      .map(function(cid){return cinemaLabel(cid)});
+  }
+  var imgSrc=(posterMap&&posterMap[x.img])||x.img;
+  var alt=esc(x.alt||("《"+x.film+"》海報"));
+  return '<article class="card'+(x.gifts?" has-gifts":"")+'" id="'+id
+    +'" data-cats="'+x.cats.join(" ")+'" data-start="'+meta.start
+    +'" data-end="'+meta.end+'">'
+    +'<div class="card-body">'
+    +(x.gifts
+      ?'<div class="rail"><img class="rail-poster" src="'+esc(imgSrc)+'" alt="'+alt
+        +'" loading="lazy" decoding="async" onerror="this.style.display=\'none\'">'
+        +giftboxHtml(x,posterMap)+'</div>'
+      :'<div class="poster"><img src="'+esc(imgSrc)+'" alt="'+alt
+        +'" loading="lazy" decoding="async" onerror="this.style.display=\'none\'"></div>')
+    +'<div class="card-content">'
+    +'<div class="topline"><div class="film">《'+esc(x.film)+'》</div></div>'
+    +'<h2 class="gift">'+esc(x.gift)+'</h2>'
+    +'<div class="big-qty">'+esc(qty.label)
+    +(cond.session?'<span class="big-session">'+esc(cond.session)+'</span>':"")
+    +'</div>'
+    +(qty.limit?'<div class="per-limit">每人上限 '+qty.limit+" "
+      +esc(qty.limitUnit)+'</div>':"")
+    +(cond.when?'<p class="cond-when">'+esc(cond.when)+'</p>':"")
+    +(cond.no?'<p class="cond-no">'+esc(cond.no)+'</p>':"")
+    +(cond.cond?'<p class="cond-no">'+esc(cond.cond)+'</p>':"")
+    +'<p class="date-basis'+(meta.unknown?" unknown-basis":"")+'">'
+    +esc(meta.label)+'</p>'
+    +(note?'<p class="dist-note">'+esc(note)+'</p>':"")
+    +(how?'<p class="how-src">怎麼拿原文：'+esc(how)+'</p>':"")
+    +(links?'<p class="src-links">原文：'+links+'</p>':"")
+    +(others.length?'<p class="also">另有：'+esc(others.join("、"))+'</p>':"")
+    +'</div></div></article>';
+}
+
+/* 匯出專用樣式（照 v3 樣本，只進匯出檔，不改主畫面）。 */
+var EXPORT_CSS=[
+".alert-red{background:#c8102e;color:#fff;font-weight:900;font-size:1.25rem;line-height:1.5;padding:1rem 1.1rem;border-radius:14px;margin:1rem 0}",
+".alert-red[hidden]{display:none}",
+".zone{margin:1.6rem 0}",
+".zone-head{font-size:1.7rem;font-weight:900;margin:0 0 .8rem;display:flex;gap:.7rem;align-items:baseline;flex-wrap:wrap}",
+".zone-head small{font-size:1rem;color:var(--red);font-weight:900}",
+".zone-count{font-size:1.05rem;color:var(--muted);font-weight:800}",
+".zone-unknown .zone-head{color:var(--red)}",
+".zone-empty{color:var(--muted);font-weight:700}",
+".big-qty{font-size:2rem;font-weight:900;color:var(--navy);line-height:1.25;margin:.4rem 0}",
+".big-session{display:block;font-size:1.25rem;color:var(--red);font-weight:900}",
+".per-limit{font-size:1.45rem;font-weight:900;color:var(--red);margin:.2rem 0}",
+".date-basis{font-size:.95rem;font-weight:800;color:var(--muted);margin:.3rem 0}",
+".dist-note{background:var(--when-bg);color:var(--when-ink);font-weight:900;font-size:1.1rem;padding:.7rem .9rem;border-radius:10px}",
+".also{font-size:.85rem;color:var(--muted);margin:.6rem 0 0}",
+".unknown-basis{color:var(--red);font-size:1.05rem}",
+".cond-when{font-size:1.2rem;font-weight:900;color:var(--red);margin:.3rem 0}",
+".cond-no{font-size:1.05rem;font-weight:800;color:var(--red);margin:.3rem 0;line-height:1.5}",
+".how-src{font-size:.85rem;color:var(--muted);margin:.5rem 0 .1rem;line-height:1.5}",
+".src-links{font-size:.85rem;color:var(--muted);margin:.1rem 0}",
+".src-links a{color:var(--navy);font-weight:700}",
+".index-list{display:block}",
+".index-zone-head{font-size:1.05rem;font-weight:900;margin:.9rem .45rem .3rem}",
+".index-zone-head span{font-size:.85rem;color:var(--muted);font-weight:800}",
+"@media(max-width:640px){.big-qty{font-size:1.55rem}.zone-head{font-size:1.35rem}.alert-red{font-size:1.05rem}}",
+"@media print{.alert-red,.zone-empty{display:none!important}.zone{margin:.8rem 0}}"
+].join("\n");
+
+/* 匯出檔內 JS：每分鐘依電腦時間重判分區，卡片與索引同步搬區、過期隱藏；
+   頁首判定時間與紅色警示同步更新；分類篩選、A−／A＋、贈品圖放大保留。 */
 var EXPORT_JS=[
+"function exportClassify(start,end,today){",
+"  if(end&&today>end)return 'expired';",
+"  if(!start)return 'unknown';",
+"  if(today<start)return 'upcoming';",
+"  return 'today';",
+"}",
+"function exportWarning(now,today){",
+"  if(now.getTime()<EXPORT_TS)return '⚠ 電腦時間早於匯出時間，請先確認電腦時間，勿直接發放。';",
+"  if(today!==EXPORT_DATE)return '⚠ 非匯出當天（匯出日 '+EXPORT_DATE+'、今天 '+today+'），活動可能已變更，請確認是否為最新檔再發放。';",
+"  return '';",
+"}",
 "(function(){",
 "  var btns=Array.prototype.slice.call(document.querySelectorAll('.cat-btn'));",
 "  var cards=Array.prototype.slice.call(document.querySelectorAll('#list .card'));",
@@ -1730,23 +2005,64 @@ var EXPORT_JS=[
 "  var available=document.getElementById('available');",
 "  var indexCount=document.getElementById('index-count');",
 "  var empty=document.getElementById('empty');",
+"  var alertBox=document.getElementById('export-alert');",
+"  var judgeTime=document.getElementById('judge-time');",
+"  var curCat='all';",
+"  function pad(n){return (n<10?'0':'')+n}",
+"  function todayStr(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}",
 "  function inCat(el,cat){return cat==='all'||(' '+el.getAttribute('data-cats')+' ').indexOf(' '+cat+' ')>-1}",
-"  function setCat(cat){",
-"    var shown=0;",
+"  function apply(){",
+"    var now=new Date(),today=todayStr(now);",
+"    var weekdays=['日','一','二','三','四','五','六'];",
+"    if(judgeTime)judgeTime.textContent='判定日期時間：'+today.replace(/-/g,'/')+'（'+weekdays[now.getDay()]+'）'+pad(now.getHours())+':'+pad(now.getMinutes())+':'+pad(now.getSeconds())+'（電腦時間，每分鐘重新判斷）';",
+"    var warn=exportWarning(now,today);",
+"    if(alertBox){alertBox.textContent=warn;alertBox.hidden=!warn;}",
+"    var counts={today:0,upcoming:0,unknown:0},shown=0;",
 "    cards.forEach(function(card){",
-"      var hit=inCat(card,cat);",
+"      var zone=exportClassify(card.getAttribute('data-start')||'',card.getAttribute('data-end')||'',today);",
+"      card.setAttribute('data-zone',zone);",
+"      var box=document.getElementById('zone-'+zone);",
+"      if(box&&card.parentNode!==box)box.appendChild(card);",
+"      var hit=zone!=='expired'&&inCat(card,curCat);",
 "      card.style.display=hit?'':'none';",
-"      if(hit)shown++;",
+"      if(hit){shown++;counts[zone]++;}",
 "    });",
-"    items.forEach(function(item){item.style.display=inCat(item,cat)?'':'none'});",
-"    btns.forEach(function(b){b.setAttribute('aria-pressed',b.getAttribute('data-cat')===cat?'true':'false')});",
-"    available.innerHTML='目前可用 <b>'+shown+'</b> 則';",
+"    var icounts={today:0,upcoming:0,unknown:0};",
+"    items.forEach(function(item){",
+"      var card=document.getElementById(item.getAttribute('data-target'));",
+"      var zone=card?card.getAttribute('data-zone'):'';",
+"      var box=document.getElementById('index-zone-'+zone);",
+"      if(box&&item.parentNode!==box)box.appendChild(item);",
+"      var hit=!!zone&&zone!=='expired'&&inCat(item,curCat);",
+"      item.style.display=hit?'':'none';",
+"      if(hit)icounts[zone]++;",
+"    });",
+"    ['today','upcoming','unknown'].forEach(function(z){",
+"      var c=document.getElementById('index-zone-count-'+z);",
+"      if(c)c.textContent=icounts[z]+' 則';",
+"      var box=document.getElementById('index-zone-'+z);",
+"      if(box)box.style.display=icounts[z]?'':'none';",
+"      var zc=document.getElementById('zone-count-'+z);",
+"      if(zc)zc.textContent=counts[z]+' 則';",
+"      var e=document.getElementById('zone-empty-'+z);",
+"      if(e)e.hidden=counts[z]!==0;",
+"    });",
+"    btns.forEach(function(b){",
+"      var cat=b.getAttribute('data-cat');",
+"      var n=cards.filter(function(card){",
+"        return card.getAttribute('data-zone')!=='expired'&&inCat(card,cat);",
+"      }).length;",
+"      var small=b.querySelector('small');",
+"      if(small)small.textContent=n+' 則';",
+"      b.setAttribute('aria-pressed',cat===curCat?'true':'false');",
+"    });",
+"    available.innerHTML='目前顯示 <b>'+shown+'</b> 則（今天可發 '+counts.today+'／即將開始 '+counts.upcoming+'／期限未標明 '+counts.unknown+'）';",
 "    indexCount.textContent=shown+' 則';",
 "    empty.hidden=shown!==0;",
 "    empty.classList.toggle('show',shown===0);",
 "  }",
 "  btns.forEach(function(b){",
-"    b.addEventListener('click',function(){setCat(b.getAttribute('data-cat'))});",
+"    b.addEventListener('click',function(){curCat=b.getAttribute('data-cat');apply()});",
 "  });",
 "  document.getElementById('index-list').addEventListener('click',function(e){",
 "    var btn=e.target.closest?e.target.closest('[data-target]'):null;",
@@ -1773,7 +2089,8 @@ var EXPORT_JS=[
 "  dec.addEventListener('click',function(){if(idx>0){idx--;applyFont()}});",
 "  inc.addEventListener('click',function(){if(idx<scales.length-1){idx++;applyFont()}});",
 "  applyFont();",
-"  setCat('all');",
+"  apply();",
+"  setInterval(apply,60000);",
 "  var lb=document.getElementById('lightbox');",
 "  var lbImg=document.getElementById('lightbox-img');",
 "  var lbCap=document.getElementById('lightbox-cap');",
@@ -1811,6 +2128,7 @@ var EXPORT_JS=[
 "})();"
 ].join("\n");
 
+
 /* 海報嵌入匯出檔：抓原圖縮到寬 440px 轉 JPEG data URI，離線開檔也看得到海報。 */
 var posterCache={};
 function posterDataUrl(src){
@@ -1845,21 +2163,71 @@ function buildExportHtml(cinemaId,list,posterMap){
   var weekdays=["日","一","二","三","四","五","六"];
   var dateStr=d.getFullYear()+"/"+pad2(d.getMonth()+1)+"/"+pad2(d.getDate())
     +"（"+weekdays[d.getDay()]+"）"+pad2(d.getHours())+":"+pad2(d.getMinutes());
+  var exportDate=d.getFullYear()+"-"+pad2(d.getMonth()+1)+"-"+pad2(d.getDate());
+  var exportTs=d.getTime();
   var full=cinemaFull(cinemaId);
+  /* 匯出清單維持該據點 status=active 活動；先依匯出日分區，
+     匯出檔 JS 再依電腦時間每分鐘重判，過期隱藏。 */
+  var entries=list.map(function(x,i){
+    var meta=exportDateMeta(x);
+    return {x:x,id:"card-"+i,meta:meta,
+      zone:exportClassify(meta.start,meta.end,exportDate)};
+  });
+  var zones=[
+    {id:"today",head:"✅ 今天可發",indexHead:"✅ 今天可發",small:""},
+    {id:"upcoming",head:"🗓 即將開始",indexHead:"🗓 即將開始",
+      small:"尚未開始，今天不要發"},
+    {id:"unknown",head:"⚠ 期限未標明",indexHead:"⚠ 期限未標明（先問行政）",
+      small:"先問行政再發，不要猜"}
+  ];
+  function zoneEntries(z){
+    return entries.filter(function(e){return e.zone===z});
+  }
   function countCat(cat){
-    return list.filter(function(x){return inCat(x,cat)}).length;
+    return entries.filter(function(e){
+      return e.zone!=="expired"&&inCat(e.x,cat);
+    }).length;
   }
   var catButtons=CATS.map(function(c){
     return '<button class="cat-btn" type="button" data-cat="'+c.id
       +'" aria-pressed="'+(c.id==="all")+'">'+esc(c.label)
       +'<small>'+countCat(c.id)+' 則</small></button>';
   }).join("");
-  var indexHtml=list.map(function(x,i){return indexItemHtml(x,"card-"+i)}).join("");
-  var cardsHtml=list.map(function(x,i){
-    return cardHtml(x,"card-"+i,"",posterMap&&posterMap[x.img],posterMap);
-  }).join("\n");
-  /* 直接沿用本頁樣式，匯出檔與正式站同一套版面；字型走系統字，離線可開。 */
-  var css=document.querySelector("style").textContent;
+  var indexHtml=zones.map(function(z){
+    var list2=zoneEntries(z.id);
+    return '<div class="index-zone" id="index-zone-'+z.id+'"'
+      +(list2.length?"":' style="display:none"')+'>'
+      +'<h3 class="index-zone-head">'+z.indexHead
+      +' <span id="index-zone-count-'+z.id+'">'+list2.length+' 則</span></h3>'
+      +list2.map(function(e){return exportIndexItemHtml(e.x,e.id)}).join("")
+      +'</div>';
+  }).join("")
+    +'<div id="index-zone-expired" hidden>'
+    +zoneEntries("expired").map(function(e){
+      return exportIndexItemHtml(e.x,e.id);
+    }).join("")
+    +'</div>';
+  var cardsHtml=zones.map(function(z){
+    var list2=zoneEntries(z.id);
+    return '<section class="zone zone-'+z.id+'" aria-label="'+z.head+'">'
+      +'<h2 class="zone-head">'+z.head
+      +' <span class="zone-count" id="zone-count-'+z.id+'">'
+      +list2.length+' 則</span>'
+      +(z.small?'<small>'+z.small+'</small>':"")
+      +'</h2><div class="zone-list list" id="zone-'+z.id+'">'
+      +list2.map(function(e){
+        return exportCardHtml(e.x,e.id,cinemaId,posterMap);
+      }).join("\n")
+      +'</div><p class="zone-empty" id="zone-empty-'+z.id+'"'
+      +(list2.length?" hidden":"")+'>此區目前沒有活動。</p></section>';
+  }).join("\n")
+    +'\n<div id="zone-expired" hidden>'
+    +zoneEntries("expired").map(function(e){
+      return exportCardHtml(e.x,e.id,cinemaId,posterMap);
+    }).join("\n")
+    +'</div>';
+  /* 沿用本頁樣式再加匯出專用樣式；字型走系統字，離線可開。 */
+  var css=document.querySelector("style").textContent+"\n"+EXPORT_CSS;
   return '<!doctype html>\n<html lang="zh-Hant">\n<head>\n<meta charset="utf-8">\n'
     +'<meta name="viewport" content="width=device-width, initial-scale=1">\n'
     +'<meta name="color-scheme" content="light">\n'
@@ -1868,20 +2236,26 @@ function buildExportHtml(cinemaId,list,posterMap){
     +'<header class="site-head"><div>'
     +'<p class="head-kicker">國賓影城 · 現場活動彙整</p>'
     +'<h1>'+esc(full)+'</h1>'
-    +'<p class="head-meta">匯出日期：'+dateStr+' · 進行中 '+list.length+' 則 · 只含本據點活動</p>'
+    +'<p class="head-meta">匯出日期：'+dateStr+' · 只含本據點活動</p>'
+    +'<p class="head-meta" id="judge-time">判定日期時間：程式尚未執行</p>'
     +'</div><div class="head-controls">'
     +'<div class="fontctl" role="group" aria-label="字體大小">'
     +'<button id="font-dec" type="button" aria-label="縮小字體">A−</button>'
     +'<span id="font-size">100%</span>'
     +'<button id="font-inc" type="button" aria-label="放大字體">A＋</button>'
     +'</div></div></header>\n'
+    +'<div class="alert-red" id="export-alert" role="alert">'
+    +'⚠ 程式尚未執行或無法執行：日期分區未判定，請勿直接發放，先問行政。</div>\n'
+    +'<noscript><div class="alert-red">'
+    +'⚠ 程式無法執行（JavaScript 已停用）：日期分區未判定，請勿直接發放，先問行政。'
+    +'</div></noscript>\n'
     +'<div class="usage-bar" aria-label="現場用法"><b>現場用法</b>'
-    +'<span class="step"><span class="num">1</span>點分類</span>'
-    +'<span class="step"><span class="num">2</span>點快速索引跳到活動</span>'
-    +'<span class="step"><span class="num">3</span>客人問贈品，看卡片的「怎麼拿／限制」</span>'
+    +'<span class="step"><span class="num">1</span>先看「今天可發」</span>'
+    +'<span class="step"><span class="num">2</span>看大字「1 張票 → 幾份」與每人上限</span>'
+    +'<span class="step"><span class="num">3</span>期限未標明先問行政，不要猜</span>'
     +'</div>\n'
     +'<section class="filter-card" aria-label="依分類看">'
-    +'<div class="filter-head"><h2>依分類看</h2><span>只含'+esc(full)+'進行中的活動</span></div>'
+    +'<div class="filter-head"><h2>依分類看</h2><span>只含'+esc(full)+'活動</span></div>'
     +'<div class="filter-row" style="margin-top:0;padding-top:0;border-top:0">'
     +'<div class="cat-pills" role="group" aria-label="活動分類">'+catButtons+'</div></div>'
     +'<div class="filter-foot"><p class="available" id="available" aria-live="polite"></p></div>'
@@ -1890,10 +2264,12 @@ function buildExportHtml(cinemaId,list,posterMap){
     +'<aside class="index-panel" aria-label="快速索引">'
     +'<div class="index-head"><h2>快速索引</h2><span id="index-count"></span></div>'
     +'<div class="index-list" id="index-list">'+indexHtml+'</div></aside>'
-    +'<div><section id="list" class="list" aria-label="活動清單">\n'+cardsHtml+'\n</section>'
+    +'<div><section id="list" aria-label="活動清單">\n'+cardsHtml+'\n</section>'
     +'<div class="empty" id="empty" hidden><b>這個分類目前沒有活動</b><p>點上面其他分類看。</p></div></div>'
     +'</div>\n'
-    +'<p class="foot">'+esc(full)+' 活動贈品，匯出日期 '+dateStr+'。海報已嵌入本檔，離線可看；場次與贈品數量以現場公告為準；原文連結需連網才能開啟。</p>\n'
+    +'<p class="foot">'+esc(full)+' 活動贈品，匯出日期 '+dateStr
+    +'。海報已嵌入本檔，離線可看；場次與贈品數量以現場公告為準；'
+    +'判斷不了先問行政，不要猜；原文連結需連網才能開啟。</p>\n'
     +'</main>\n'
     +'<div class="lightbox" id="lightbox" hidden role="dialog" aria-modal="true" aria-label="贈品圖放大">'
     +'<figure><img id="lightbox-img" alt=""><figcaption id="lightbox-cap"></figcaption></figure>'
@@ -1901,8 +2277,10 @@ function buildExportHtml(cinemaId,list,posterMap){
     +'<button class="lightbox-btn lightbox-prev" id="lightbox-prev" type="button" aria-label="上一張贈品圖">‹</button>'
     +'<button class="lightbox-btn lightbox-next" id="lightbox-next" type="button" aria-label="下一張贈品圖">›</button>'
     +'</div>\n'
-    +'<script>\n'+EXPORT_JS+'\n<\/script>\n</body>\n</html>\n';
+    +'<script>\nvar EXPORT_DATE="'+exportDate+'";\nvar EXPORT_TS='+exportTs+';\n'
+    +EXPORT_JS+'\n<\/script>\n</body>\n</html>\n';
 }
+
 
 function exportCinemaHtml(cinemaId){
   var list=activeActsForCinema(cinemaId);
@@ -1939,8 +2317,8 @@ function exportCinemaHtml(cinemaId){
     a.remove();
     setTimeout(function(){URL.revokeObjectURL(a.href)},4000);
     exportModal.hidden=true;
-    showExportMsg("已匯出「"+cinemaFull(cinemaId)+"」HTML（進行中 "+list.length+" 則，海報已嵌入"
-      +(failed?"，"+failed+" 張海報嵌入失敗":"")+"），可放共享資料夾離線開啟。");
+    showExportMsg("已匯出「"+cinemaFull(cinemaId)+"」HTML（共 "+list.length+" 則，海報與贈品圖已嵌入"
+      +(failed?"，"+failed+" 張圖片嵌入失敗":"")+"），可放共享資料夾離線開啟。");
   }).catch(function(){
     showExportMsg("匯出失敗，請再試一次。");
   }).then(function(){
