@@ -1794,9 +1794,6 @@ exportGrid.addEventListener("click",function(e){
    日期、份數、每人上限由原文欄位自動解析，不寫死片名或日期；
    判斷不了列「期限未標明」，請現場問行政，不要猜。 */
 function exportStripTags(s){return String(s||"").replace(/<[^>]+>/g,"")}
-function exportDisplayText(s){
-  return String(s||"").replace(/<[^>]+>/g," ").replace(/\s+/g," ").trim();
-}
 function exportFact(x,keyword){
   var found="";
   x.facts.forEach(function(f){if(f[0].indexOf(keyword)>-1)found=f[1]});
@@ -1983,17 +1980,11 @@ function exportIndexItemHtml(x,targetId){
     +'<span class="index-gift">'+esc(x.gift)+'</span></span></button>';
 }
 /* 匯出卡：左海報（有贈品圖時海報下贈品圖）、右片名小字、贈品大標、大字份數、
-   條件、日期、怎麼拿原文、原文連結、另有據點；不顯示地點清單、限定橫幅、
+   條件、日期、另有據點；不顯示怎麼拿原文小字、原文連結、地點清單、限定橫幅、
    進行中／已下檔標籤、發布日期與內部判斷代號。 */
 function exportCardHtml(x,id,cinemaId,posterMap){
   var meta=exportDateMeta(x),qty=exportQtyMeta(x),cond=exportCondMeta(x);
   var note=exportDistNote(x);
-  var how=exportDisplayText(exportFact(x,"怎麼拿"));
-  var links=x.links.map(function(l){
-    var small=(l.small||"").replace(/→/g,"").trim();
-    return '<a href="'+esc(l.url)+'" target="_blank" rel="noopener">'
-      +esc(l.label)+(small?"（"+esc(small)+"）":"")+"</a>";
-  }).join("・");
   var others=[];
   if(x.places&&x.places.length){
     others=x.cinemas.filter(function(cid){return cid!==cinemaId})
@@ -2025,8 +2016,6 @@ function exportCardHtml(x,id,cinemaId,posterMap){
     +'<p class="date-basis'+(meta.unknown?" unknown-basis":"")+'">'
     +esc(meta.label)+'</p>'
     +(note?'<p class="dist-note">'+esc(note)+'</p>':"")
-    +(how?'<p class="how-src">怎麼拿原文：'+esc(how)+'</p>':"")
-    +(links?'<p class="src-links">原文：'+links+'</p>':"")
     +(others.length?'<p class="also">另有：'+esc(others.join("、"))+'</p>':"")
     +'</div></div></article>';
 }
@@ -2050,9 +2039,6 @@ var EXPORT_CSS=[
 ".unknown-basis{color:var(--red);font-size:1.05rem}",
 ".cond-when{font-size:1.2rem;font-weight:900;color:var(--red);margin:.3rem 0}",
 ".cond-no{font-size:1.05rem;font-weight:800;color:var(--red);margin:.3rem 0;line-height:1.5}",
-".how-src{font-size:.85rem;color:var(--muted);margin:.5rem 0 .1rem;line-height:1.5}",
-".src-links{font-size:.85rem;color:var(--muted);margin:.1rem 0}",
-".src-links a{color:var(--navy);font-weight:700}",
 ".index-list{display:block}",
 ".index-zone-head{font-size:1.05rem;font-weight:900;margin:.9rem .45rem .3rem}",
 ".index-zone-head span{font-size:.85rem;color:var(--muted);font-weight:800}",
@@ -2345,7 +2331,7 @@ function buildExportHtml(cinemaId,list,posterMap){
     +'</div>\n'
     +'<p class="foot">'+esc(full)+' 活動贈品，匯出日期 '+dateStr
     +'。海報已嵌入本檔，離線可看；場次與贈品數量以現場公告為準；'
-    +'判斷不了先問行政，不要猜；原文連結需連網才能開啟。</p>\n'
+    +'判斷不了先問行政，不要猜。</p>\n'
     +'</main>\n'
     +'<div class="lightbox" id="lightbox" hidden role="dialog" aria-modal="true" aria-label="贈品圖放大">'
     +'<figure><img id="lightbox-img" alt=""><figcaption id="lightbox-cap"></figcaption></figure>'
